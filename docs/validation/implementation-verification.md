@@ -43,7 +43,7 @@ With `docker compose up -d --build`:
 
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
 - Full HTTP integration coverage and real provider integration remain future work.
-- Host Node.js 26 cannot install the current `better-sqlite3` dependency reliably; the reproducible validation environment is Node.js 22 in Docker.
+- Host Node.js 26 cannot install the current `better-sqlite3` dependency: no compatible prebuilt binary is available and the fallback native build fails against Node 26 V8 APIs. The repository now enforces Node.js 22 through `.nvmrc`, npm `engine-strict`, and preflight scripts; Docker Node 22 remains the reproducible validation environment.
 
 ## Backend refactor validation
 

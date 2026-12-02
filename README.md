@@ -4,7 +4,7 @@ An alert-management MVP for important world events. Users define structured aler
 
 ## Local development
 
-Requirements: Node.js 22 (Node.js 26 is not currently supported because `better-sqlite3` is a native dependency).
+Requirements: Node.js 22.x. The repository enforces this version because `better-sqlite3` is a native dependency and its current version does not build on Node.js 26.
 
 ```bash
 nvm use
@@ -14,6 +14,8 @@ npm run build
 npm test
 npm run dev
 ```
+
+If Node.js 22 is not installed, install it with your version manager before running `npm install`. npm is configured to reject unsupported engine versions, and the project scripts stop before compiling or testing with another Node major version.
 
 Open `http://localhost:5173`.
 

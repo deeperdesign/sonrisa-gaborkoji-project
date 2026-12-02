@@ -10,9 +10,13 @@
     "apps/web"
   ],
   "scripts": {
+    "prebuild": "node scripts/check-node.cjs",
     "build": "npm run build --workspace @world-alerts/api && npm run build --workspace @world-alerts/web",
+    "predev": "node scripts/check-node.cjs",
     "dev": "concurrently \"npm run start:dev --workspace @world-alerts/api\" \"npm run dev --workspace @world-alerts/web\"",
+    "pretest": "node scripts/check-node.cjs",
     "test": "npm run test --workspace @world-alerts/api",
+    "prelint": "node scripts/check-node.cjs",
     "lint": "npm run lint --workspace @world-alerts/api"
   },
   "devDependencies": {

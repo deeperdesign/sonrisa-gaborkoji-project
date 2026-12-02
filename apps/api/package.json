@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "node ../../scripts/check-node.cjs",
     "build": "tsc -p tsconfig.json",
+    "prestart": "node ../../scripts/check-node.cjs",
     "start": "node dist/main.js",
+    "prestart:dev": "node ../../scripts/check-node.cjs",
     "start:dev": "tsx watch src/main.ts",
+    "pretest": "node ../../scripts/check-node.cjs",
     "test": "jest --runInBand",
+    "prelint": "node ../../scripts/check-node.cjs",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
