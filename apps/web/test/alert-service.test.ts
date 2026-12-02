@@ -75,6 +75,40 @@ describe('AlertService', () => {
     );
   });
 
+  it('updates alerts with structured conditions and multiple channels', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'alert-1' }), { status: 200 }));
+    const service = new AlertService(new ApiClient('http://api.test', fetcher));
+
+    await service.update('alert-1', {
+      name: 'Market alert',
+      category: 'market_movements',
+      keyword: 'shares',
+      providerType: 'email',
+      destination: 'ignored@example.com',
+      conditions: { symbol: 'ACME', minPercentageChange: 5 },
+      channels: [
+        { providerType: 'email', destination: 'first@example.com' },
+        { providerType: 'slack', destination: 'https://hooks.slack.com/services/test' }
+      ]
+    });
+
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://api.test/alerts/alert-1',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: 'Market alert',
+          category: 'market_movements',
+          conditions: { symbol: 'ACME', minPercentageChange: 5 },
+          channels: [
+            { providerType: 'email', destination: 'first@example.com' },
+            { providerType: 'slack', destination: 'https://hooks.slack.com/services/test' }
+          ]
+        })
+      })
+    );
+  });
+
   it('clears only the current viewer delivery history', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'cleared', hidden: 2 }), { status: 200 }));
     const service = new AlertService(new ApiClient('http://api.test', fetcher));

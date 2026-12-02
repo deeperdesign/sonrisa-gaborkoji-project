@@ -20,8 +20,11 @@ This log starts with the repository setup and discovery request. Add every meani
   handling, and reproducibility improvements.
 - **Outcome:** The complete verbatim prompt records are maintained sequentially in
   `prompts/003-*.md` through the current prompt file. Current backend validation is
-  16 suites / 62 tests and frontend validation is 9 files / 37 tests.
+  17 suites / 64 tests and frontend validation is 9 files / 39 tests.
 - **Recent corrections:** Admin-owned legacy alerts no longer receive deliveries; queue
   submission fails fast during Redis outages; admin destinations are redacted; Slack
   destinations are host-restricted; provider calls are bounded; concurrent duplicate
-  events are reconciled; root tests cover both workspaces; Compose readiness is health-gated.
+  events are reconciled; root tests cover both workspaces; Compose readiness is health-gated;
+  admin inspection is available; users can edit, toggle, and configure multi-channel
+  structured alerts. Retention/retry policy refinement and an explicit EventSource adapter
+  remain deferred.

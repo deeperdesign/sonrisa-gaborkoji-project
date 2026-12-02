@@ -5,7 +5,7 @@ import { LoginForm } from './components/LoginForm';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
 import { DeliveryUpdateService } from './services/delivery-update.service';
-import { AlertDraft, Alert, Delivery, Topic, User } from './types';
+import { AdminEvent, AdminMatch, AdminUser, AlertDraft, Alert, Delivery, Topic, User } from './types';
 import { TopicDraft, TopicService } from './services/topic.service';
 
 const api = new ApiClient(import.meta.env.VITE_API_URL ?? 'http://localhost:3000');
@@ -22,10 +22,16 @@ export function App() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [adminTopics, setAdminTopics] = useState<Topic[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [adminAlerts, setAdminAlerts] = useState<Alert[]>([]);
+  const [adminEvents, setAdminEvents] = useState<AdminEvent[]>([]);
+  const [adminMatches, setAdminMatches] = useState<AdminMatch[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [deletingAlertId, setDeletingAlertId] = useState<string>();
   const [clearingDeliveryHistory, setClearingDeliveryHistory] = useState(false);
+  const [editingAlert, setEditingAlert] = useState<Alert>();
+  const [togglingAlertId, setTogglingAlertId] = useState<string>();
 
   const loadDashboard = async () => {
     const dashboard = await alertService.loadDashboard();
@@ -34,7 +40,26 @@ export function App() {
     setAlerts(dashboard.alerts);
     setDeliveries(dashboard.deliveries);
     setTopics(availableTopics);
-    setAdminTopics(dashboard.user.role === 'admin' ? await topicService.listAdmin() : []);
+    if (dashboard.user.role === 'admin') {
+      const [nextTopics, nextAlerts, nextUsers, nextEvents, nextMatches] = await Promise.all([
+        topicService.listAdmin(),
+        alertService.listAdminAlerts(),
+        alertService.listAdminUsers(),
+        alertService.listAdminEvents(),
+        alertService.listAdminMatches()
+      ]);
+      setAdminTopics(nextTopics);
+      setAdminAlerts(nextAlerts);
+      setAdminUsers(nextUsers);
+      setAdminEvents(nextEvents);
+      setAdminMatches(nextMatches);
+    } else {
+      setAdminTopics([]);
+      setAdminAlerts([]);
+      setAdminUsers([]);
+      setAdminEvents([]);
+      setAdminMatches([]);
+    }
   };
 
   useEffect(() => {
@@ -101,6 +126,33 @@ export function App() {
       setError(reason instanceof Error ? reason.message : 'Could not create alert');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const updateAlert = async (id: string, draft: AlertDraft) => {
+    setLoading(true);
+    setError('');
+    try {
+      await alertService.update(id, draft);
+      setEditingAlert(undefined);
+      await loadDashboard();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not update alert');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleAlert = async (alert: Alert) => {
+    setTogglingAlertId(alert.id);
+    setError('');
+    try {
+      const updated = await alertService.setEnabled(alert.id, !alert.enabled);
+      setAlerts((current) => current.map((candidate) => candidate.id === updated.id ? updated : candidate));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not update alert status');
+    } finally {
+      setTogglingAlertId(undefined);
     }
   };
 
@@ -175,6 +227,10 @@ export function App() {
       setDeliveries([]);
       setTopics([]);
       setAdminTopics([]);
+      setAdminAlerts([]);
+      setAdminUsers([]);
+      setAdminEvents([]);
+      setAdminMatches([]);
     }
   };
 
@@ -185,11 +241,14 @@ export function App() {
     <>
       {error && <p className="notice" role="status">{error}</p>}
       <Dashboard user={user} alerts={alerts} deliveries={deliveries} loading={loading}
-        topics={topics} adminTopics={adminTopics} onCreateAlert={createAlert}
-        onDeleteAlert={deleteAlert} deletingAlertId={deletingAlertId}
+        topics={topics} adminTopics={adminTopics} onCreateAlert={createAlert} onUpdateAlert={updateAlert}
+        onDeleteAlert={deleteAlert} onToggleAlert={toggleAlert} onEditAlert={setEditingAlert}
+        editingAlert={editingAlert} onCancelEdit={() => setEditingAlert(undefined)}
+        deletingAlertId={deletingAlertId} togglingAlertId={togglingAlertId}
         onClearDeliveryHistory={clearDeliveryHistory} clearingDeliveryHistory={clearingDeliveryHistory}
         onSaveTopic={saveTopic} onDeleteTopic={deleteTopic} onDemoEvent={sendDemoEvent}
-        onSignOut={signOut} />
+        onSignOut={signOut} adminUsers={adminUsers} adminAlerts={adminAlerts}
+        adminEvents={adminEvents} adminMatches={adminMatches} />
     </>
   );
 }

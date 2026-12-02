@@ -49,16 +49,16 @@ Use a modular monolith with explicit boundaries for identity, alert management, 
 - Approve the bounded user/admin permission model.
 - Confirmed: TypeScript + NestJS + React/Vite + SQLite with Docker Compose and Redis.
 - Confirmed: JWT authentication with `user` and `admin` roles; exact token lifetime and transport remain implementation details within the approved security boundary.
-- Confirmed: deterministic mock event provider behind an `EventSource` interface for the MVP.
+- Confirmed: deterministic normalized-event ingestion for the MVP; a separate `EventSource` adapter interface is deferred.
 - Confirmed: structured alert conditions with AND semantics; no natural-language interpretation or hidden importance score.
 - Confirmed: bounded operational administration without provider-secret access or unrestricted destructive actions.
 - Confirmed: modular queued notification providers with local deterministic mode by default, optional live integrations, isolated failures, normalized results, retries, and idempotency.
-- Confirmed: transient-only retries capped at three attempts, configurable 30-day default retention, and soft deletion preserving operational history.
+- Confirmed: bounded queue/provider failure handling and soft deletion preserving operational history; retention and explicit retry-state policy are deferred.
 - Confirmed: bounded operational administration without provider-secret access or unrestricted destructive actions.
 - Decide whether live email/Slack integrations are required or simulated providers are acceptable.
 - Decide retry, retention, and deletion semantics.
 
-All eight user-gated product and operational decisions, plus the modular-monolith architecture recommendation, are confirmed. Implementation is authorized.
+The approved product and operational decisions, plus the modular-monolith architecture recommendation, are confirmed. Implementation is authorized; deferred retention/retry policy and external event-source adapter decisions remain explicit.
 
 ## 7. Recommended next steps
 

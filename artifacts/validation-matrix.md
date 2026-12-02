@@ -46,3 +46,9 @@
 | Independent QA handoff | Fresh Node 22 backend coverage, web coverage/build, image/Compose checks, seeded HTTP role/origin/input/secret/demo flows | `artifacts/reviews/qa-validation.md`; commands and outputs recorded | Passed after queue-worker and test-image corrections; live providers and polling not tested |
 | Queue worker/provider recovery | Successful processing, transient retries, attempt persistence, missing rows, queue submission failure, pending requeue | `notification-delivery.service.spec.ts`; dedicated `api-test` Compose profile | Passed |
 | Reproducible backend test image | Backend tests run without mounting test sources into the production image | `Dockerfile.api.test`; `docker compose --profile test run --rm api-test` | Passed |
+| Admin inspection | Administrator can inspect users, alerts, processed events, and alert matches without receiving channel destinations | `admin-inspection.service.spec.ts`; admin dashboard inspection view | Passed |
+| Alert lifecycle UI | User can edit, enable/disable, and remove an owned alert; failed mutations surface errors | Frontend component/service tests; API lifecycle coverage | Passed |
+| Multiple notification channels | One alert can submit email and Slack channels together and preserve channel-specific validation | `alert-service.test.ts`; `AlertForm` channel controls | Passed |
+| Structured criteria UI | User can submit keyword, location, severity, symbol, and percentage-change criteria as explicit conditions | `AlertForm`; `alert-form.test.ts`; backend validator/matching tests | Passed |
+| Deferred retention/retry policy | Runtime behavior is not claimed beyond current bounded queue/provider handling | Decision D-032; implementation limitations | Deferred |
+| Explicit EventSource adapter | Normalized event ingestion remains the MVP source boundary; no external poller is claimed | Decision D-032; dynamic topic documentation | Deferred |

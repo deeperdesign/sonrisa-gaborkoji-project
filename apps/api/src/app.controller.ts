@@ -27,6 +27,7 @@ import { DeliveryUpdatePublisher } from './notifications/delivery-update.publish
 import { NormalizedEvent } from './types';
 import { TopicInUseError, TopicService } from './topics/topic.service';
 import { isValidEmail } from './input-validation';
+import { AdminInspectionAuthorizationError, AdminInspectionService } from './admin/admin-inspection.service';
 
 function objectBody(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -46,6 +47,7 @@ export class AppController {
     private readonly deliveryService: NotificationDeliveryService,
     private readonly deliveryUpdates: DeliveryUpdatePublisher,
     private readonly topics: TopicService,
+    private readonly adminInspection: AdminInspectionService,
     private readonly jwt: JwtService
   ) {}
 
@@ -238,6 +240,45 @@ export class AppController {
   adminDeliveries(@Req() req: AuthenticatedRequest) {
     if (req.user.role !== 'admin') throw new HttpException('Administrator access required', HttpStatus.FORBIDDEN);
     return this.deliveryHistory.list(req.user);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/admin/users')
+  adminUsers(@Req() req: AuthenticatedRequest) {
+    try {
+      return this.adminInspection.listUsers(req.user);
+    } catch (error) {
+      if (error instanceof AdminInspectionAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
+      throw new HttpException('Could not inspect users', HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/admin/events')
+  adminEvents(@Req() req: AuthenticatedRequest) {
+    try {
+      return this.adminInspection.listEvents(req.user);
+    } catch (error) {
+      if (error instanceof AdminInspectionAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
+      throw new HttpException('Could not inspect events', HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/admin/matches')
+  adminMatches(@Req() req: AuthenticatedRequest) {
+    try {
+      return this.adminInspection.listMatches(req.user);
+    } catch (error) {
+      if (error instanceof AdminInspectionAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
+      throw new HttpException('Could not inspect alert matches', HttpStatus.BAD_REQUEST);
+    }
   }
 
   private topicError(error: unknown): HttpException {

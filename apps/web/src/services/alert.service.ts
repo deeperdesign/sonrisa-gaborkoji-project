@@ -1,5 +1,5 @@
 import { ApiClient } from '../api/api-client';
-import { Alert, AlertDraft, Delivery, User } from '../types';
+import { AdminEvent, AdminMatch, AdminUser, Alert, AlertDraft, Delivery, User } from '../types';
 
 export class AlertService {
   constructor(private readonly api: ApiClient) {}
@@ -8,14 +8,46 @@ export class AlertService {
     return this.api.request<Alert[]>('/alerts');
   }
 
+  listAdminAlerts(): Promise<Alert[]> {
+    return this.api.request<Alert[]>('/admin/alerts');
+  }
+
+  listAdminUsers(): Promise<AdminUser[]> {
+    return this.api.request<AdminUser[]>('/admin/users');
+  }
+
+  listAdminEvents(): Promise<AdminEvent[]> {
+    return this.api.request<AdminEvent[]>('/admin/events');
+  }
+
+  listAdminMatches(): Promise<AdminMatch[]> {
+    return this.api.request<AdminMatch[]>('/admin/matches');
+  }
+
   create(draft: AlertDraft): Promise<Alert> {
-    return this.api.request<Alert>('/alerts', {
-      method: 'POST',
+    return this.save('/alerts', 'POST', draft);
+  }
+
+  update(id: string, draft: AlertDraft): Promise<Alert> {
+    return this.save(`/alerts/${id}`, 'PATCH', draft);
+  }
+
+  setEnabled(id: string, enabled: boolean): Promise<Alert> {
+    return this.api.request<Alert>(`/alerts/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled })
+    });
+  }
+
+  private save(path: string, method: 'POST' | 'PATCH', draft: AlertDraft): Promise<Alert> {
+    return this.api.request<Alert>(path, {
+      method,
       body: JSON.stringify({
         name: draft.name.trim(),
         category: draft.category,
-        conditions: { keywords: [draft.keyword.trim()] },
-        channels: [{ providerType: draft.providerType, destination: draft.destination.trim() }]
+        conditions: draft.conditions ?? { keywords: [draft.keyword.trim()] },
+        channels: (draft.channels ?? [{ providerType: draft.providerType, destination: draft.destination }])
+          .map((channel) => ({ providerType: channel.providerType, destination: channel.destination.trim() }))
       })
     });
   }

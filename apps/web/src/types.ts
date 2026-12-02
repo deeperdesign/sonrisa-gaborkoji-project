@@ -38,6 +38,40 @@ export interface AlertDraft {
   keyword: string;
   providerType: ProviderType;
   destination: string;
+  channels?: { providerType: ProviderType; destination: string }[];
+  conditions?: Record<string, unknown>;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+}
+
+export interface AdminEvent {
+  id: string;
+  source_event_id: string;
+  category: Category;
+  title: string;
+  summary: string;
+  occurred_at: string;
+  received_at: string;
+  matchCount: number;
+  deliveryCount: number;
+}
+
+export interface AdminMatch {
+  id: string;
+  eventId: string;
+  alertId: string;
+  eventTitle: string;
+  eventCategory: Category;
+  alertName: string;
+  ownerEmail: string;
+  matched: number;
+  reason: string;
+  createdAt: string;
 }
 
 export interface Topic {

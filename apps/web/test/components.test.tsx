@@ -56,6 +56,24 @@ describe('frontend components', () => {
     })));
   });
 
+  it('submits structured criteria and multiple channels', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<AlertForm onSubmit={onSubmit} loading={false} topics={[topic]} />);
+
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: 'Alps' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add channel' }));
+    fireEvent.change(screen.getAllByLabelText('Email recipient')[1], { target: { value: 'second@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create alert' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      conditions: expect.objectContaining({ keywords: ['earthquake'], location: 'Alps' }),
+      channels: [
+        { providerType: 'email', destination: 'demo@example.com' },
+        { providerType: 'email', destination: 'second@example.com' }
+      ]
+    })));
+  });
+
   it('preserves an existing topic API URL when editing', async () => {
     const configuredTopic: Topic = {
       ...topic,
@@ -82,7 +100,11 @@ describe('frontend components', () => {
       deliveries: [],
       loading: false,
       onCreateAlert: vi.fn(),
+      onUpdateAlert: vi.fn(),
       onDeleteAlert: vi.fn(),
+      onToggleAlert: vi.fn(),
+      onEditAlert: vi.fn(),
+      onCancelEdit: vi.fn(),
       onClearDeliveryHistory: vi.fn(),
       clearingDeliveryHistory: false,
       topics: [topic],
@@ -90,7 +112,11 @@ describe('frontend components', () => {
       onSaveTopic: vi.fn(),
       onDeleteTopic: vi.fn(),
       onDemoEvent: vi.fn(),
-      onSignOut: vi.fn()
+      onSignOut: vi.fn(),
+      adminUsers: [],
+      adminAlerts: [],
+      adminEvents: [],
+      adminMatches: []
     };
 
     const { rerender } = render(<Dashboard {...props} user={admin} />);
@@ -115,7 +141,7 @@ describe('frontend components', () => {
 
   it('renders alert removal and login validation feedback', async () => {
     const onDelete = vi.fn();
-    render(<AlertList alerts={[alert]} onDelete={onDelete} />);
+    render(<AlertList alerts={[alert]} onDelete={onDelete} onEdit={vi.fn()} onToggle={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Remove News' }));
     expect(onDelete).toHaveBeenCalledWith('alert-1');
 

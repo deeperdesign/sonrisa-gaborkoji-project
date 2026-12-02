@@ -146,6 +146,28 @@
 - **Reason:** The frontend previously initialized the API URL as empty when selecting an existing topic, so saving unrelated metadata could silently switch the topic to demo mode.
 - **Evidence:** `artifacts/reviews/frontend-quality.md`
 
+## D-030 — Implement operational inspection views
+
+- **Status:** Confirmed and implemented
+- **Decision:** Provide administrator-only read-only views for users, alerts, processed events, matches, and delivery summaries, with destinations redacted in administrative alert projections.
+- **Reason:** The challenge requires operational transparency without exposing notification secrets or granting unrestricted control-plane behavior.
+- **Evidence:** `apps/api/src/admin/admin-inspection.service.ts`, `apps/web/src/components/AdminInspection.tsx`, `apps/api/test/admin-inspection.service.spec.ts`.
+
+## D-031 — Implement user alert lifecycle and structured criteria UI
+
+- **Status:** Confirmed and implemented
+- **Decision:** Users can edit, enable/disable, and remove their own alerts; alert forms support multiple email/Slack channels and explicit keyword, location, severity, symbol, and percentage-change criteria.
+- **Reason:** The backend already supported lifecycle updates, while the frontend lacked the controls needed to demonstrate the approved alert workflow.
+- **Constraint:** Criteria are submitted as explicit structured fields; no natural-language interpretation is introduced.
+- **Evidence:** `apps/web/src/components/AlertForm.tsx`, `apps/web/src/components/AlertList.tsx`, `apps/web/test/alert-service.test.ts`.
+
+## D-032 — Defer retention/retry policy refinement and explicit EventSource adapter
+
+- **Status:** Confirmed deferred
+- **Decision:** Do not expand this milestone to implement a new retention policy, explicit persisted retry state, or a separate EventSource adapter interface. Keep normalized-event ingestion and current queue recovery behavior.
+- **Reason:** These changes would expand infrastructure and lifecycle scope beyond the validated MVP while the current implementation already provides deterministic ingestion and bounded provider handling.
+- **Reversal trigger:** A production retention/compliance requirement, a selected external event provider, or a need for scheduled source orchestration.
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

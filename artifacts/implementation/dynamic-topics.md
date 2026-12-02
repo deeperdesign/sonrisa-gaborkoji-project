@@ -22,7 +22,7 @@
 
 ## Deliberate boundary
 
-The current implementation stores and validates external source configuration but does not yet run a scheduled external poller or infer arbitrary provider payload mappings. A selected external provider must first confirm the normalized response contract, credential scheme, polling lifecycle, timeout/retry policy, and secret-management deployment key. Demo mode is explicit and is disabled whenever an API URL is configured.
+The current implementation stores and validates external source configuration but does not run a scheduled external poller or infer arbitrary provider payload mappings. Normalized manual/demo event ingestion remains the MVP source boundary; a separate `EventSource` adapter and selected external provider are deferred. A future provider must first confirm the normalized response contract, credential scheme, polling lifecycle, timeout/retry policy, and secret-management deployment key. Demo mode is explicit and is disabled whenever an API URL is configured.
 
 ## Validation evidence
 

@@ -20,10 +20,12 @@ docker compose --profile test build api-test
 docker compose --profile test run --rm api-test
 ```
 
-The current backend unit suite passed 16 suites and 62 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests. The root `npm test` command now runs both workspaces.
+The current backend unit suite passed 17 suites and 64 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 39 tests. The root `npm test` command now runs both workspaces.
 - Independent coverage measured 79.62% backend statements / 62.70% branches and 76.60% frontend statements.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
+
+The latest validation also covers administrator inspection, alert editing and enable/disable controls, multiple notification channels, and structured alert criteria.
 
 ## Compose smoke test
 
@@ -89,7 +91,7 @@ With `docker compose up -d --build`:
 - Review artifact: `artifacts/reviews/frontend-quality.md`.
 - Administrator topic projections preserve the configured API URL for safe editing while keeping credentials write-only.
 - Alert validation rejects an empty topic before submission.
-- Frontend tests passed: 9 files and 37 tests.
+- Frontend tests passed: 9 files and 39 tests.
 - Frontend V8 coverage passed with 76.60% statements, 84.96% branches, 60.24% functions, and 76.60% lines.
 
 ## Full-stack integrity review

@@ -1,5 +1,7 @@
 # Extensible Event-Source Integration
 
+> **Current milestone boundary:** The MVP uses validated normalized-event ingestion and deterministic demo fixtures. The adapter interface shown below is a future seam, not a claim that scheduled external polling is implemented.
+
 ## Confirmed requirement
 
 The MVP may use hard-coded deterministic event fixtures, but the application must be structured so future external APIs can provide events without rewriting alert matching, delivery orchestration, notification providers, or the UI.

@@ -75,11 +75,12 @@ awaiting product-scope decisions.
 - MVP implementation: complete.
 - Independent validation and QA correction: complete.
 - Reliability/security hardening: in progress.
-- Scope decisions for expanded administration and alert lifecycle: pending approval.
+- Admin inspection, alert lifecycle editing, enable/disable, multiple channels, and structured criteria: implemented and validated.
+- Retention/retry policy refinement and an explicit EventSource adapter boundary: deferred; normalized-event ingestion remains the MVP boundary.
 
 ## Proposed first vertical slice
 
-One authenticated user creates a rule for a normalized event category and optional matching fields, selects email and/or Slack, submits a deterministic event fixture, and observes one delivery record per matching channel. An administrator can inspect users, alert definitions, event processing, and delivery outcomes.
+One authenticated user creates or edits a rule for a normalized event category and structured matching fields, selects one or more email/Slack channels, submits a deterministic event fixture, and observes one delivery record per matching channel. An administrator can inspect users, alert definitions, event processing, and delivery outcomes.
 
 This is a proposal, not an implementation decision. It keeps the core loop demonstrable while leaving provider choice, richer event sources, and advanced scheduling out of the first slice.
 

@@ -26,8 +26,8 @@
 - A working end-to-end delivery path using a Redis-backed background job queue.
 - Local deterministic provider mode as the default; optional live integrations through environment configuration.
 - Normalized delivery results, startup configuration validation, isolated provider failures, retry handling, and idempotency keys.
-- Transient-only retries capped at three attempts with bounded backoff.
-- Configurable 30-day default retention and soft deletion of alerts while preserving operational history.
+- Bounded provider timeout and queue-recovery behavior; retry/retention policy refinement is deferred.
+- Soft deletion of alerts while preserving operational history; no 30-day retention guarantee is claimed.
 - Persisted delivery history with pending, succeeded, and failed outcomes.
 - Administrative views for users, alerts, events, matching outcomes, and delivery results.
 - Authorization separating normal users from administrators.
@@ -38,7 +38,7 @@
 ## Should have
 
 - Category-specific fields such as geography, severity, keywords, or market threshold.
-- Retry of failed delivery with bounded attempts and visible attempt history.
+- Retry policy refinement and visible retry-state management.
 - Explainable match reasons.
 - Search/filtering in the admin view.
 - Audit entries for administrative changes.
@@ -48,7 +48,7 @@
 ## Could have
 
 - Live news, market, or disaster source integrations.
-- Scheduled polling or webhook ingestion.
+- Scheduled polling or webhook ingestion; normalized manual/demo ingestion remains the MVP source boundary.
 - Slack OAuth installation and workspace/channel discovery.
 - Email provider selection and templating.
 - Alert grouping, batching, quiet hours, digest delivery, or escalation.

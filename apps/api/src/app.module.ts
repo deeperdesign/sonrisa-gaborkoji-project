@@ -17,6 +17,7 @@ import { DeliveryHistoryService } from './notifications/delivery-history.service
 import { ProviderRegistry } from './notifications/provider-registry';
 import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 import { TopicService } from './topics/topic.service';
+import { AdminInspectionService } from './admin/admin-inspection.service';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { TopicService } from './topics/topic.service';
     EventProcessingService,
     NormalizedEventValidator,
     TopicService,
+    AdminInspectionService,
     AuthGuard,
     { provide: APP_GUARD, useClass: OriginGuard }
   ]

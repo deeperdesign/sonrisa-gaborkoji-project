@@ -41,6 +41,10 @@ function installFetch() {
     if (url.endsWith('/admin/topics')) {
       return Promise.resolve(new Response(JSON.stringify([topic]), { status: 200 }));
     }
+    if (url.endsWith('/admin/alerts') || url.endsWith('/admin/users') ||
+        url.endsWith('/admin/events') || url.endsWith('/admin/matches')) {
+      return Promise.resolve(new Response('[]', { status: 200 }));
+    }
     if (url.endsWith('/topics')) {
       return Promise.resolve(new Response(JSON.stringify([topic]), { status: 200 }));
     }
