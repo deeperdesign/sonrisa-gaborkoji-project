@@ -28,3 +28,8 @@ This log starts with the repository setup and discovery request. Add every meani
   admin inspection is available; users can edit, toggle, and configure multi-channel
   structured alerts. Retention/retry policy refinement and an explicit EventSource adapter
   remain deferred.
+
+## 2026-12-02 — README and demo limitations
+
+- **Purpose:** Replace the README with complete development, deployment, and user/admin usage guidance.
+- **Outcome:** Documented the verified local and Compose workflows, configuration, deployment considerations, validation commands, repository structure, and explicit deferred limitations for external event polling/EventSource adapters and retention/retry-state policy.
