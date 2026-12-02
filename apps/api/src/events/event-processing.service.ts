@@ -34,7 +34,13 @@ export class EventProcessingService {
       normalizedEvent.percentageChange ?? null, normalizedEvent.occurredAt, now);
 
     const alerts = this.database.connection.prepare(
-      'SELECT * FROM alerts WHERE enabled = 1 AND deleted_at IS NULL AND category = ?'
+      `SELECT a.*
+       FROM alerts a
+       JOIN users u ON u.id = a.user_id
+       WHERE a.enabled = 1
+         AND a.deleted_at IS NULL
+         AND u.role = 'user'
+         AND a.category = ?`
     ).all(normalizedEvent.category) as Record<string, unknown>[];
     let deliveries = 0;
     for (const alert of alerts) {

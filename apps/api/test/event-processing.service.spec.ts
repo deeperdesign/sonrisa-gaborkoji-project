@@ -69,6 +69,34 @@ describe('EventProcessingService', () => {
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
   });
 
+  it('does not deliver events through legacy administrator-owned alerts', async () => {
+    const now = new Date().toISOString();
+    const adminAlertId = 'admin-alert';
+    const adminChannelId = 'admin-channel';
+    database.connection.prepare(
+      'INSERT INTO alerts (id,user_id,name,category,conditions_json,enabled,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)'
+    ).run(adminAlertId, admin.id, 'Legacy admin alert', 'natural_disaster',
+      JSON.stringify({ keywords: ['earthquake'] }), 1, now, now);
+    database.connection.prepare(
+      'INSERT INTO alert_channels (id,alert_id,provider_type,destination,created_at) VALUES (?,?,?,?,?)'
+    ).run(adminChannelId, adminAlertId, 'email', 'demo@example.com', now);
+
+    await expect(service.ingest(admin, event)).resolves.toEqual({
+      eventId: expect.any(String),
+      duplicate: false,
+      deliveries: 1
+    });
+
+    expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
+    expect(deliveries.enqueue).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.not.stringMatching(/^admin-alert$/),
+      expect.not.stringMatching(/^admin-channel$/),
+      'email',
+      expect.any(String)
+    );
+  });
+
   it('does not process a duplicate source event twice', async () => {
     const first = await service.ingest(admin, event);
     const second = await service.ingest(admin, event);
