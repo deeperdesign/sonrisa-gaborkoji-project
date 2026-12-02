@@ -94,6 +94,11 @@ The development command starts both workspace processes concurrently:
 
 Open `http://localhost:5173` in a browser.
 
+The interactive Swagger documentation is available at `http://localhost:3000/docs`, and the
+machine-readable OpenAPI document is available at `http://localhost:3000/openapi.json`.
+Swagger documents the current unversioned REST routes used by this demo. The separate SSE
+delivery stream is documented as an event-stream endpoint rather than a GraphQL subscription.
+
 ### Option B: run the complete stack with Compose
 
 ```bash
@@ -101,6 +106,10 @@ docker compose up --build
 ```
 
 Compose starts Redis, the API, and the web app. Healthchecks ensure Redis is ready before the API starts and the API is healthy before the web app starts.
+
+After startup, open [`http://localhost:3000/docs`](http://localhost:3000/docs) to explore the
+API contract. The JSON contract can be downloaded from
+[`http://localhost:3000/openapi.json`](http://localhost:3000/openapi.json).
 
 Stop the stack without removing persistent data:
 
@@ -171,9 +180,18 @@ Build both workspaces:
 npm run build
 ```
 
+When the Compose stack is running, verify the generated API contract:
+
+```bash
+curl --fail http://localhost:3000/openapi.json
+```
+
+The canonical contract decision and refactoring plan are recorded in
+[`docs/architecture/api-contract.md`](docs/architecture/api-contract.md).
+
 The latest validated suite contains:
 
-- Backend: 17 Jest suites and 64 tests
+- Backend: 18 Jest suites and 65 tests
 - Frontend: 9 Vitest files and 39 tests
 
 Validation evidence is maintained in:

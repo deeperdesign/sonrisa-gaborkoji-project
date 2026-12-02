@@ -20,7 +20,7 @@ This log starts with the repository setup and discovery request. Add every meani
   handling, and reproducibility improvements.
 - **Outcome:** The complete verbatim prompt records are maintained sequentially in
   `prompts/003-*.md` through the current prompt file. Current backend validation is
-  17 suites / 64 tests and frontend validation is 9 files / 39 tests.
+  18 suites / 65 tests and frontend validation is 9 files / 39 tests.
 - **Recent corrections:** Admin-owned legacy alerts no longer receive deliveries; queue
   submission fails fast during Redis outages; admin destinations are redacted; Slack
   destinations are host-restricted; provider calls are bounded; concurrent duplicate
@@ -43,3 +43,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Investigate whether OpenAPI or GraphQL should document the current API and identify required refactoring.
 - **Outcome:** The agent team recommended incremental OpenAPI/Swagger documentation of the existing REST boundary. GraphQL was rejected for this MVP because it would introduce a second contract and substantial resolver/frontend migration. Findings are recorded in `artifacts/reviews/api-documentation-investigation-2026-12-02.md`.
+
+## 2026-12-02 — OpenAPI implementation and controller refactor
+
+- **Purpose:** Implement the approved OpenAPI path, standardize API boundary behavior, and refactor the monolithic controller around cohesive resource responsibilities.
+- **Outcome:** Added Swagger UI/OpenAPI JSON, request DTOs, structured API errors, contract tests, resource controllers, README links, and Compose smoke evidence. GraphQL and API versioning remain deferred.

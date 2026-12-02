@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { AppController } from './app.controller';
+import { AuthController } from './auth/auth.controller';
+import { AlertsController } from './alerts/alerts.controller';
+import { AdminController } from './admin/admin.controller';
+import { DeliveryController } from './delivery.controller';
+import { HealthController } from './health.controller';
+import { TopicsController } from './topics/topics.controller';
 import { AuthGuard } from './auth.guard';
 import { AlertService } from './alerts/alert.service';
 import { AlertValidator } from './alerts/alert-validator';
@@ -26,7 +31,14 @@ import { AdminInspectionService } from './admin/admin-inspection.service';
       signOptions: { expiresIn: '2h' }
     })
   ],
-  controllers: [AppController],
+  controllers: [
+    HealthController,
+    AuthController,
+    AlertsController,
+    TopicsController,
+    DeliveryController,
+    AdminController
+  ],
   providers: [
     DatabaseService,
     AuthService,

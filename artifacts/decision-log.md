@@ -168,6 +168,15 @@
 - **Reason:** These changes would expand infrastructure and lifecycle scope beyond the validated MVP while the current implementation already provides deterministic ingestion and bounded provider handling.
 - **Reversal trigger:** A production retention/compliance requirement, a selected external event provider, or a need for scheduled source orchestration.
 
+## D-033 — Document the current REST API with OpenAPI
+
+- **Status:** Confirmed and implemented
+- **Decision:** Use NestJS Swagger/OpenAPI to document the existing unversioned REST routes. Keep the current frontend/API paths unchanged and expose Swagger UI at `/docs` and the machine-readable contract at `/openapi.json`.
+- **Reason:** The application already uses REST, cookie authentication, and a separate SSE stream. OpenAPI adds an interoperable contract without introducing a second runtime API model.
+- **Alternatives rejected:** GraphQL would require resolvers, a new schema and client model, duplicated authorization, and a separate live-update design.
+- **Constraint:** The preliminary `/api/v1` outline remains non-canonical until versioning is explicitly approved. External polling and deferred retention/retry behavior must not be represented as implemented capabilities.
+- **Evidence:** `docs/architecture/api-contract.md`, `apps/api/src/main.ts`, resource controllers, and `artifacts/reviews/api-documentation-investigation-2026-12-02.md`.
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

@@ -19,6 +19,7 @@
     "@nestjs/core": "^11.0.11",
     "@nestjs/jwt": "^11.0.0",
     "@nestjs/platform-express": "^11.0.11",
+    "@nestjs/swagger": "^11.2.0",
     "bcryptjs": "^3.0.2",
     "better-sqlite3": "^11.8.1",
     "bullmq": "^5.40.3",
@@ -30,6 +31,7 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@nestjs/testing": "^11.0.11",
     "@types/better-sqlite3": "^7.6.12",
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
