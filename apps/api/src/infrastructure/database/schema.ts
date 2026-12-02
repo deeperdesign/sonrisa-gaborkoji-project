@@ -117,8 +117,17 @@ export function createDatabase(path: string): Database.Database {
   seed.run(
     'topic-natural-disaster', 'natural_disaster', 'Natural disaster',
     'Significant natural disaster events', 1,
-    JSON.stringify({ title: 'Natural disaster demo', summary: 'A significant natural disaster was reported.', location: 'Iceland', severity: 4 }),
+    JSON.stringify({ title: 'Earthquake natural disaster demo', summary: 'A significant earthquake natural disaster was reported.', location: 'Iceland', severity: 4 }),
     now, now
+  );
+  db.prepare('UPDATE topics SET demo_event_json = ? WHERE id = ?').run(
+    JSON.stringify({
+      title: 'Earthquake natural disaster demo',
+      summary: 'A significant earthquake natural disaster was reported.',
+      location: 'Iceland',
+      severity: 4
+    }),
+    'topic-natural-disaster'
   );
   return db;
 }

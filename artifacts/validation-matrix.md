@@ -38,3 +38,4 @@
 | Notification modularity review | Provider seams, channel contracts, registration, configuration, and frontend coupling reviewed for future channels | `artifacts/reviews/notification-modularity.md`; backend Docker tests; frontend tests | Passed with medium findings |
 | Role workflow authorization | Users manage personal alerts; admins manage operational topics/events and cannot create or delete alerts | `artifacts/reviews/role-workflow-audit.md`; backend and frontend role regression tests | Passed |
 | Viewer-specific delivery history clearing | User clearing hides only user history; admin clearing hides only admin history | `delivery-history.spec.ts`, frontend service test, API/web build | Passed |
+| Natural-disaster demo matching | Natural-disaster demo fixture matches the seeded earthquake subscription and queues delivery | `event-processing.service.spec.ts` | Passed |

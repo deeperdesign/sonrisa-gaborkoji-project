@@ -54,6 +54,17 @@ describe('EventProcessingService', () => {
     expect(database.connection.prepare('SELECT matched FROM alert_matches').get()).toEqual({ matched: 1 });
   });
 
+  it('delivers the natural-disaster demo event to an earthquake subscription', async () => {
+    const demoEvent = await new TopicService(database).demoEvent(admin, 'topic-natural-disaster');
+
+    await expect(service.ingest(admin, demoEvent)).resolves.toEqual({
+      eventId: expect.any(String),
+      duplicate: false,
+      deliveries: 1
+    });
+    expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
+  });
+
   it('does not process a duplicate source event twice', async () => {
     const first = await service.ingest(admin, event);
     const second = await service.ingest(admin, event);

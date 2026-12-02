@@ -17,6 +17,7 @@
 - Users can remove their own alerts from the dashboard; deletion remains ownership-protected by the API.
 - Alert creation uses an email recipient field for email and a Slack webhook URL field for Slack.
 - Delivery history can be cleared independently by users and administrators; clearing hides records only from the requesting viewer and preserves the other view.
+- The seeded natural-disaster demo includes earthquake wording so the default earthquake subscription matches and queues delivery.
 
 ## Deliberate boundary
 
