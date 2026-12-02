@@ -1,6 +1,10 @@
 {
   "name": "world-alerts",
   "private": true,
+  "author": {
+    "name": "deeperdesign",
+    "email": "hellodeeper@gmail.com"
+  },
   "engines": {
     "node": "22.x",
     "npm": ">=10"

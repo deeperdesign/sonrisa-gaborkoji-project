@@ -58,3 +58,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Clearly explain the technologies, runtime boundaries, persistence, background processing, and notification-provider architecture.
 - **Outcome:** Added an architecture section covering React/Vite, NestJS, SQLite, Redis/BullMQ, notification adapters, REST/OpenAPI, SSE, and deferred external polling and retention behavior.
+
+## 2026-12-02 — Authorship and AI assistance
+
+- **Purpose:** Formally document the human author and transparent AI-assisted development approach without changing licensing terms.
+- **Outcome:** Added npm author metadata, README authorship disclosure, and a `NOTICE` file identifying the human copyright holder and AI assistance boundaries.

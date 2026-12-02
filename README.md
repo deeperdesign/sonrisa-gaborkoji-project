@@ -4,6 +4,14 @@ World Alerts is a demonstrable alert-management MVP for important world events. 
 
 The application is intentionally a local/demo MVP. It uses SQLite as the durable store, Redis/BullMQ for background delivery work, NestJS for the API, and React/Vite for the web interface.
 
+## Authorship and AI Assistance
+
+This project was developed using **Human-directed, AI-assisted development.**
+The human developer, deeperdesign, directed the product decisions, architecture,
+implementation scope, reviews, corrections, and validation. AI assistance was
+used to support research, drafting, coding, testing, and documentation under
+human direction and review. AI tools are not project authors or copyright holders.
+
 ## Architecture
 
 World Alerts is a small full-stack TypeScript application composed of a React/Vite
