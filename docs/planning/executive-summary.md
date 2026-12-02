@@ -1,6 +1,6 @@
 # Discovery Executive Summary
 
-**Status:** Awaiting human approval; implementation must not begin yet.
+**Status:** Discovery decisions approved; awaiting explicit authorization to begin implementation.
 
 ## 1. Understanding of the product
 
@@ -47,11 +47,18 @@ Use a modular monolith with explicit boundaries for identity, alert management, 
 - Approve the deterministic event-source approach.
 - Approve structured alert conditions.
 - Approve the bounded user/admin permission model.
-- Select the technology stack and database after documented comparison.
+- Confirmed: TypeScript + NestJS + React/Vite + SQLite with Docker Compose and Redis.
+- Confirmed: JWT authentication with `user` and `admin` roles; exact token lifetime and transport remain implementation details within the approved security boundary.
+- Confirmed: deterministic mock event provider behind an `EventSource` interface for the MVP.
+- Confirmed: structured alert conditions with AND semantics; no natural-language interpretation or hidden importance score.
+- Confirmed: bounded operational administration without provider-secret access or unrestricted destructive actions.
+- Confirmed: modular queued notification providers with local deterministic mode by default, optional live integrations, isolated failures, normalized results, retries, and idempotency.
+- Confirmed: transient-only retries capped at three attempts, configurable 30-day default retention, and soft deletion preserving operational history.
+- Confirmed: bounded operational administration without provider-secret access or unrestricted destructive actions.
 - Decide whether live email/Slack integrations are required or simulated providers are acceptable.
 - Decide retry, retention, and deletion semantics.
 
-No proposed ADR in this discovery phase is marked as approved without explicit human confirmation.
+All eight user-gated product and operational decisions are confirmed. The modular-monolith ADR remains a proposed architecture recommendation rather than an independently approved decision. Implementation still requires a separate explicit go-ahead.
 
 ## 7. Recommended next steps
 

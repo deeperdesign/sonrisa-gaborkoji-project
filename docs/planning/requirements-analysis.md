@@ -49,6 +49,21 @@ These are not confirmed business requirements. They are capabilities likely need
 
 No assumption above is a confirmed product requirement. Each remains open until approved or validated through implementation evidence.
 
+## Resolution update
+
+The subsequent approval sequence resolved the major gates as follows:
+
+- MVP: working, focused end-to-end solution with modular provider architecture.
+- Technology: TypeScript, NestJS, React/Vite, SQLite, Docker Compose, and Redis.
+- Authentication: JWT with `user` and `admin` roles.
+- Event source: deterministic mock provider behind `EventSource`.
+- Alert conditions: structured category plus explicit criteria combined with AND semantics.
+- Administration: bounded operational access.
+- Providers: queued modular adapters, local deterministic mode by default, optional live configuration.
+- Operations: three-attempt transient-only retry, durable idempotency, configurable 30-day default retention, and soft deletion.
+
+The modular-monolith recommendation remains proposed and should be treated as the default implementation shape unless the final implementation authorization changes it.
+
 ## D. Open questions
 
 Questions are prioritized by their ability to cause rework.

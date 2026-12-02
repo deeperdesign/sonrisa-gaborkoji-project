@@ -10,7 +10,7 @@ Represents an authenticated person and their role. Owns alert definitions and ch
 
 ### Alert
 
-A user-owned rule with a name, enabled state, event category, structured conditions, and selected notification channels. It has no provider-specific matching logic.
+A user-owned rule with a name, enabled state, one event category, explicit structured conditions combined with AND semantics, and selected notification channels. Conditions may include keywords, location/region, minimum severity, and category-specific market symbol plus numeric threshold/direction. It has no provider-specific matching logic.
 
 ### AlertChannel
 

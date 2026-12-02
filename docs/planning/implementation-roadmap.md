@@ -1,21 +1,21 @@
 # Implementation Roadmap
 
-**Status:** Proposed; implementation must wait for human approval of the discovery baseline.
+**Status:** Approved roadmap direction; implementation must wait for explicit authorization to begin.
 
-## Milestone 0 — Approve discovery baseline
+## Milestone 0 — Confirm discovery baseline
 
-- **Objective:** Confirm MVP scope, architecture direction, stack-selection criteria, identity model, and provider strategy.
+- **Objective:** Confirm MVP scope, architecture direction, technology stack, identity model, provider strategy, and operational policies.
 - **Deliverables:** Approved or revised requirements, scope, architecture, and ADR statuses.
 - **Dependencies:** Current discovery documents.
 - **Responsible agent:** Product Architect; human approval required.
-- **Acceptance criteria:** No P0 ambiguity remains unowned; all proposed decisions are approved, rejected, or explicitly deferred.
+- **Acceptance criteria:** No P0 ambiguity remains unowned; all decisions are approved, rejected, or explicitly deferred.
 - **Validation strategy:** Cross-document consistency review and decision-log check.
 
-## Milestone 1 — Select stack and establish runnable skeleton
+## Milestone 1 — Establish the approved stack and runnable skeleton
 
-- **Objective:** Choose a stack using documented criteria and create a clean-checkout runnable shell.
+- **Objective:** Create a clean-checkout runnable shell using the approved TypeScript/NestJS/React/Vite/SQLite/Docker Compose/Redis direction.
 - **Deliverables:** Technology ADR, project skeleton, configuration approach, test runner, local startup path.
-- **Dependencies:** Milestone 0.
+- **Dependencies:** Milestone 0 and explicit implementation authorization.
 - **Responsible agent:** Product Architect with Backend Developer and Frontend Developer.
 - **Acceptance criteria:** A documented command starts the project and a minimal test/check command runs.
 - **Validation strategy:** Clean-checkout smoke test; no application feature work beyond the skeleton.

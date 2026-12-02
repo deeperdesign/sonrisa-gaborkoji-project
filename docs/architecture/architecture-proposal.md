@@ -1,11 +1,12 @@
 # Architecture Proposal
 
-**Status:** Proposed; no technology stack or major architecture decision is approved.
+**Status:** Technology direction approved; modular-monolith architecture remains a proposed recommendation pending explicit implementation authorization.
 
 ## Architectural goals
 
 - Demonstrate the complete alert lifecycle within a 24-hour challenge.
 - Keep event matching independent from notification providers.
+- Apply focused object-oriented/SOLID boundaries where they reduce coupling, especially around provider registration and delivery.
 - Make failures, duplicates, authorization, and validation observable.
 - Allow future channels without changing core alert evaluation.
 - Prefer a small, testable design over production-scale infrastructure.
@@ -48,6 +49,22 @@ Separate alert API, event-ingestion service, matching service, notification serv
 
 Use **Alternative 1, a modular monolith**, with explicit module boundaries and provider interfaces. This is a proposed architecture, not an approved technology choice. It satisfies the challenge’s core lifecycle while preserving seams for later extraction if scale or reliability requirements justify it.
 
+## Approved technology direction
+
+- **Backend:** TypeScript with NestJS.
+- **Frontend:** React with Vite.
+- **Primary database:** SQLite for the MVP.
+- **Local orchestration:** Docker and Docker Compose.
+- **Redis:** Used as the background notification job queue and for bounded ephemeral coordination; it is not the durable domain-data source.
+
+This selection is appropriate for the challenge because it keeps one language across the application, supports modular dependency-injection-friendly boundaries, and provides a reproducible local environment. SQLite avoids requiring a separate database service while Docker Compose makes the application and Redis setup repeatable.
+
+Redis must not become a second source of truth for durable domain data. Users, alerts, events, matches, deliveries, and audit-relevant records remain persisted in SQLite.
+
+## Alert-condition semantics confirmed
+
+Alert evaluation uses one selected category plus explicit criteria combined with AND semantics. Text matching is case-insensitive; location, severity, and market threshold matching operate on normalized event fields. The MVP excludes natural-language interpretation and hidden importance scoring.
+
 ## Backend structure
 
 Suggested logical modules:
@@ -73,11 +90,11 @@ The technology language/framework is intentionally not selected here. The human 
 6. Each provider adapter attempts delivery and records a result.
 7. Admin queries expose status and safe diagnostic information.
 
-For the MVP, dispatch may execute within the modular application while preserving a delivery-record boundary. A background worker is a later option if provider latency or retry requirements prove it necessary.
+Notification dispatch runs through a Redis-backed background job queue. SQLite remains the source of truth for delivery records and idempotency. A failure in one provider job must be isolated so other selected providers continue independently.
 
 ## Database proposal
 
-A relational database is recommended conceptually because the MVP needs constraints, ownership relationships, uniqueness for idempotency, and queryable operational history. The specific engine requires human approval.
+A relational database is recommended conceptually because the MVP needs constraints, ownership relationships, uniqueness for idempotency, and queryable operational history. SQLite is the approved MVP database; migration or production-scale deployment remains out of scope.
 
 Core tables/entities:
 
@@ -116,6 +133,20 @@ The core orchestration layer knows only provider type, destination reference, me
 
 Provider errors are normalized into safe failure statuses with provider-specific diagnostic metadata kept out of user-facing responses. Adding a provider should not change rule evaluation or alert entity logic.
 
+Local deterministic mode is the default and records attempts/results without external network calls. Optional live integrations are enabled by environment variables, validated at startup, and must never be described as verified without a successful credentialed integration test.
+
+Normalized delivery results include status, provider type, timestamp, safe error details, and an external message ID when available.
+
+The design should apply SOLID principles pragmatically:
+
+- Single responsibility: matching, orchestration, and provider transport remain separate.
+- Open/closed: new providers implement the contract rather than requiring changes to matching rules.
+- Liskov substitution: every provider returns the documented delivery result semantics.
+- Interface segregation: providers expose only the operations needed for validation and delivery.
+- Dependency inversion: orchestration depends on the provider abstraction, not concrete email or Slack clients.
+
+These principles guide module boundaries; they do not justify a large framework or abstraction hierarchy.
+
 ## Event ingestion alternatives
 
 | Approach | Benefits | Costs | Recommendation |
@@ -143,12 +174,20 @@ Admin screens:
 - Event intake and matching activity.
 - Delivery status and failure details.
 - Alert/user inspection and bounded enable/disable controls.
+- Bounded retry actions only if the retry policy is approved and the action is auditable.
+
+Administrators cannot read provider secrets, arbitrarily impersonate users, delete users without a separately approved policy, or perform unrestricted bulk destructive actions.
+- Bounded retry actions only if the retry policy is approved and the action is auditable.
+
+Administrators cannot read provider secrets, arbitrarily impersonate users, delete users without a separately approved policy, or perform unrestricted bulk destructive actions.
 
 The frontend must not be the only authorization boundary; the backend must enforce ownership and administrator permissions.
 
 ## Security
 
-- Authenticate requests using the approved demonstrable identity model.
+- Authenticate requests using short-lived signed JWTs issued after local credential verification.
+- Keep JWT signing secrets in environment/configuration and never in source, fixtures, or logs.
+- Prefer an HTTP-only secure cookie transport for browser sessions if compatible with the selected API flow; do not store tokens in browser local storage without explicit approval.
 - Enforce role and ownership checks server-side.
 - Validate all alert, event, destination, and query input.
 - Treat provider credentials as secrets managed through environment/configuration, not source or fixtures.
@@ -159,17 +198,22 @@ The frontend must not be the only authorization boundary; the backend must enfor
 
 ## Deployment and operations
 
-- Provide one documented local startup path.
+- Provide one documented local startup path through Docker Compose.
 - Use structured logs with correlation/event/delivery identifiers and no secrets.
 - Persist delivery status and safe failure reason.
 - Make configuration explicit and fail clearly for invalid required configuration.
 - Keep provider integrations replaceable by deterministic test doubles.
 - Document which behaviors are simulated versus live.
 
-## Major design decisions still needing approval
+## Implementation constraints confirmed
 
-- Technology stack and database engine.
-- Demonstrable identity/authentication approach.
-- Whether MVP dispatch is synchronous or uses a small worker.
-- Exact admin actions.
-- Provider integration depth and credential availability.
+- JWT authentication with `user` and `admin` roles.
+- Deterministic mock event source behind an `EventSource` interface.
+- Structured AND alert conditions.
+- Bounded operational administration.
+- Modular queued providers with local deterministic mode by default and optional live integrations.
+- Three-attempt transient-only retry policy, durable idempotency, configurable 30-day retention default, and soft-delete alert semantics.
+
+## Remaining implementation gate
+
+The technology stack, database, authentication, event-source strategy, alert semantics, administration, provider depth, and retry/deletion policies have been approved. The project still requires an explicit instruction to begin implementation.

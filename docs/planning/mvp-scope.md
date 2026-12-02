@@ -1,6 +1,13 @@
 # MVP Scope
 
-**Status:** Proposed; requires human approval before implementation.
+**Status:** Approved scope direction; implementation still requires explicit authorization to begin.
+
+## Scope direction confirmed by the user
+
+- The final product must be a working, runnable solution, not only a conceptual prototype.
+- The solution should remain focused and avoid unnecessary system complexity.
+- Notification providers must be modular and expandable beyond email and Slack.
+- Provider extensibility should follow clear object-oriented boundaries and SOLID principles without introducing speculative abstractions.
 
 ## Must have
 
@@ -16,7 +23,11 @@
 - Matching evaluation for enabled alerts.
 - Idempotent delivery creation for repeated events.
 - A provider interface with separate email and Slack implementations.
-- Deterministic provider test doubles or configured integrations with honest status labeling.
+- A working end-to-end delivery path using a Redis-backed background job queue.
+- Local deterministic provider mode as the default; optional live integrations through environment configuration.
+- Normalized delivery results, startup configuration validation, isolated provider failures, retry handling, and idempotency keys.
+- Transient-only retries capped at three attempts with bounded backoff.
+- Configurable 30-day default retention and soft deletion of alerts while preserving operational history.
 - Persisted delivery history with pending, succeeded, and failed outcomes.
 - Administrative views for users, alerts, events, matching outcomes, and delivery results.
 - Authorization separating normal users from administrators.
@@ -67,4 +78,4 @@
 6. The system records success or failure for each delivery.
 7. An administrator inspects the event, match, and delivery result.
 
-The source and providers may be controlled fixtures or test doubles for the MVP. Their boundaries must remain explicit so live integrations can be added later without changing alert evaluation.
+The source may be a controlled fixture for the MVP, but the application itself must run through the complete lifecycle. Providers must be isolated behind modular interfaces so additional providers can be added without modifying alert evaluation or orchestration rules. The distinction between a working local provider path and an unverified live external integration must remain explicit.
