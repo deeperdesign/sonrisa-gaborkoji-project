@@ -4,9 +4,10 @@ An alert-management MVP for important world events. Users define structured aler
 
 ## Local development
 
-Requirements: Node.js 22+, npm, Docker, and Docker Compose.
+Requirements: Node.js 22 (Node.js 26 is not currently supported because `better-sqlite3` is a native dependency).
 
 ```bash
+nvm use
 npm install
 docker compose up -d redis
 npm run build
@@ -15,6 +16,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173`.
+
+Install dependencies from the repository root, not from `apps/api`. The repository uses npm workspaces.
 
 Demo accounts:
 
