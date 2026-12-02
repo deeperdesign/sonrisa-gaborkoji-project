@@ -7,9 +7,9 @@ Transform the vague alerting brief into a small, working, demonstrable alert-man
 ## Current phase: validation and hardening
 
 The discovery, architecture, implementation, and independent QA milestones are complete.
-Current work reconciles evidence and hardens the local/demo MVP. Live provider integration,
-external polling, and broader administration remain explicitly unverified, deferred, or
-awaiting product-scope decisions.
+Current work has reconciled evidence and hardened the local/demo MVP. Live provider
+integration and external polling remain explicitly unverified or deferred; the approved
+administration scope is implemented.
 
 ## Milestones
 
@@ -74,7 +74,7 @@ awaiting product-scope decisions.
 - Framing and architecture: complete.
 - MVP implementation: complete.
 - Independent validation and QA correction: complete.
-- Reliability/security hardening: in progress.
+- Reliability/security hardening: complete for the approved demo scope.
 - Admin inspection, alert lifecycle editing, enable/disable, multiple channels, and structured criteria: implemented and validated.
 - Retention/retry policy refinement and an explicit EventSource adapter boundary: deferred; normalized-event ingestion remains the MVP boundary.
 

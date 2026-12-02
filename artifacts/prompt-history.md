@@ -33,3 +33,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Replace the README with complete development, deployment, and user/admin usage guidance.
 - **Outcome:** Documented the verified local and Compose workflows, configuration, deployment considerations, validation commands, repository structure, and explicit deferred limitations for external event polling/EventSource adapters and retention/retry-state policy.
+
+## 2026-12-02 — Client acceptance audit
+
+- **Purpose:** Check the repository against the client's required commits, prompt history, working evidence, and planned deliverables.
+- **Outcome:** All four acceptance categories passed. The audit is recorded in `artifacts/reviews/client-acceptance-audit-2026-12-02.md`; documented demo limitations remain explicit.
