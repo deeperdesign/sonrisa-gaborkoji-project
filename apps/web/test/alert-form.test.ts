@@ -18,7 +18,8 @@ describe('validateAlertDraft', () => {
   it.each([
     ['missing name', { ...draft, name: '' }, 'Alert name is required.'],
     ['missing keyword', { ...draft, keyword: ' ' }, 'A keyword is required.'],
-    ['invalid email', { ...draft, destination: 'not-an-email' }, 'Enter a valid email destination.'],
+    ['invalid email', { ...draft, destination: 'name@domain' }, 'Enter a valid email destination.'],
+    ['empty email', { ...draft, destination: ' ' }, 'A notification destination is required.'],
     ['invalid Slack destination', { ...draft, providerType: 'slack', destination: 'channel-name' }, 'Enter a Slack webhook URL.']
   ])('rejects %s', (_case, invalidDraft, message) => {
     expect(validateAlertDraft(invalidDraft)).toBe(message);

@@ -50,9 +50,9 @@ export class TopicService {
       name: draft.name.trim(),
       slug: draft.slug.trim(),
       description: draft.description.trim() || undefined,
-      apiUrl: draft.apiUrl.trim() || undefined,
-      pollIntervalSeconds: draft.pollIntervalSeconds.trim() || undefined,
-      credentialType: draft.credentialType || undefined,
+      apiUrl: draft.apiUrl.trim() || null,
+      pollIntervalSeconds: draft.pollIntervalSeconds.trim() || null,
+      credentialType: draft.credentialType || null,
       credentialValue: draft.credentialValue || undefined,
       active: draft.active
     };

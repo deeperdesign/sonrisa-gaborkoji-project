@@ -10,8 +10,10 @@ import { AuthService } from './auth/auth.service';
 import { OriginGuard } from './auth/origin.guard';
 import { config } from './config';
 import { EventProcessingService } from './events/event-processing.service';
+import { NormalizedEventValidator } from './events/normalized-event.validator';
 import { DatabaseService } from './infrastructure/database/database.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
+import { DeliveryHistoryService } from './notifications/delivery-history.service';
 import { ProviderRegistry } from './notifications/provider-registry';
 import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 import { TopicService } from './topics/topic.service';
@@ -34,7 +36,9 @@ import { TopicService } from './topics/topic.service';
     ProviderRegistry,
     DeliveryUpdatePublisher,
     NotificationDeliveryService,
+    DeliveryHistoryService,
     EventProcessingService,
+    NormalizedEventValidator,
     TopicService,
     AuthGuard,
     { provide: APP_GUARD, useClass: OriginGuard }

@@ -39,3 +39,5 @@
 | Role workflow authorization | Users manage personal alerts; admins manage operational topics/events and cannot create or delete alerts | `artifacts/reviews/role-workflow-audit.md`; backend and frontend role regression tests | Passed |
 | Viewer-specific delivery history clearing | User clearing hides only user history; admin clearing hides only admin history | `delivery-history.spec.ts`, frontend service test, API/web build | Passed |
 | Natural-disaster demo matching | Natural-disaster demo fixture matches the seeded earthquake subscription and queues delivery | `event-processing.service.spec.ts` | Passed |
+| Boundary input validation | Empty required fields, malformed email destinations, invalid Slack/API URLs, invalid topic intervals, and empty keywords are rejected by UI/API validation | Backend `alert-validator.spec.ts`; frontend `input-validation.test.ts`, `alert-form.test.ts`; API/web build | Passed |
+| Backend quality review | OOP/SOLID boundaries, failure paths, security defaults, tests, and documentation reviewed | `artifacts/reviews/backend-quality.md`; Docker coverage run | Conditional approval; queue recovery and event DTO validation remain |

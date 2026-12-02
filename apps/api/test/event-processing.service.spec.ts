@@ -5,10 +5,11 @@ import { DatabaseService } from '../src/infrastructure/database/database.service
 import { createDatabase } from '../src/infrastructure/database/schema';
 import { AuthUser, NormalizedEvent } from '../src/types';
 import { TopicService } from '../src/topics/topic.service';
+import { NormalizedEventValidator } from '../src/events/normalized-event.validator';
 
 describe('EventProcessingService', () => {
   let database: DatabaseService;
-  let deliveries: { enqueue: jest.Mock };
+  let deliveries: { enqueue: jest.Mock; requeuePending: jest.Mock };
   let service: EventProcessingService;
   const user: AuthUser = { id: 'user-1', email: 'user@example.com', role: 'user' };
   const admin: AuthUser = { id: 'admin-1', email: 'admin@example.com', role: 'admin' };
@@ -37,8 +38,11 @@ describe('EventProcessingService', () => {
       conditions: { keywords: ['earthquake'], location: 'Iceland', minSeverity: 3 },
       channels: [{ providerType: 'email', destination: 'user@example.com' }]
     });
-    deliveries = { enqueue: jest.fn().mockResolvedValue(true) };
-    service = new EventProcessingService(database, deliveries as never);
+    deliveries = {
+      enqueue: jest.fn().mockResolvedValue(true),
+      requeuePending: jest.fn().mockResolvedValue(0)
+    };
+    service = new EventProcessingService(database, deliveries as never, new NormalizedEventValidator());
   });
 
   afterEach(() => database.connection.close());

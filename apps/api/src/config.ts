@@ -17,10 +17,20 @@ export const config = {
 };
 
 export function validateProviderConfig(): void {
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction && config.jwtSecret === 'development-only-change-me') {
+    throw new Error('JWT_SECRET must be explicitly configured in production');
+  }
+  if (isProduction && !config.authCookieSecure) {
+    throw new Error('AUTH_COOKIE_SECURE must be true in production');
+  }
   if (config.providerMode !== 'local' && config.providerMode !== 'live') {
     throw new Error('PROVIDER_MODE must be either "local" or "live"');
   }
   if (config.providerMode === 'live') {
+    if (config.jwtSecret === 'development-only-change-me') {
+      throw new Error('JWT_SECRET must be changed before enabling live provider mode');
+    }
     const emailConfigured = Boolean(
       config.emailFrom && config.smtpHost && config.smtpUser && config.smtpPassword
     );

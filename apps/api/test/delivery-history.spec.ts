@@ -1,4 +1,4 @@
-import { NotificationDeliveryService } from '../src/notifications/notification-delivery.service';
+import { DeliveryHistoryService } from '../src/notifications/delivery-history.service';
 import { DatabaseService } from '../src/infrastructure/database/database.service';
 import { createDatabase } from '../src/infrastructure/database/schema';
 import { AuthUser } from '../src/types';
@@ -33,10 +33,8 @@ describe('delivery history visibility', () => {
 
   afterEach(() => database.connection.close());
 
-  function service(): NotificationDeliveryService {
-    const instance = Object.create(NotificationDeliveryService.prototype) as NotificationDeliveryService;
-    Object.defineProperty(instance, 'database', { value: database });
-    return instance;
+  function service(): DeliveryHistoryService {
+    return new DeliveryHistoryService(database);
   }
 
   it('hides user-cleared history from the user but not from admin', () => {

@@ -27,6 +27,11 @@ Demo accounts:
 ## Known limitations
 
 - Private windows within the same browser profile share the authentication cookie. Logging in as another account replaces the shared session, so use separate browser profiles or browsers when testing user and admin accounts simultaneously.
+- The backend requires Node.js 22 for the current native `better-sqlite3` dependency; Node.js 26 is not a supported test environment.
+- External event polling and provider-specific payload mapping are deferred. The topic source fields are stored and validated, but the MVP does not yet fetch or normalize arbitrary external APIs.
+- Email validation checks syntax only; it does not verify that a mailbox exists or that a message reaches its recipient.
+- Queue recovery is durable at the SQLite pending-delivery record level and retries pending work at startup or duplicate-event reconciliation. A Redis outage still delays delivery until Redis is available again.
+- Production startup rejects the default JWT secret and insecure authentication cookies. Set `JWT_SECRET` and `AUTH_COOKIE_SECURE=true` explicitly when `NODE_ENV=production`.
 
 The default `PROVIDER_MODE=local` records deterministic provider results without network calls. To enable live delivery, copy `.env.example` to `.env`, set `PROVIDER_MODE=live`, provide SMTP and/or Slack configuration, and restart the API. Live delivery is not considered verified until a real credentialed integration test succeeds.
 

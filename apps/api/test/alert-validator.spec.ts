@@ -32,4 +32,25 @@ describe('AlertValidator', () => {
       conditions: { keywords: ['news'] }
     }, [{ providerType: 'email' }])).toThrow('Invalid notification channel');
   });
+
+  it('rejects malformed email and Slack destinations', () => {
+    expect(() => validator.validate({
+      name: 'Alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] }
+    }, [{ providerType: 'email', destination: 'user@example' }])).toThrow('Invalid email destination');
+    expect(() => validator.validate({
+      name: 'Alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] }
+    }, [{ providerType: 'slack', destination: 'channel-name' }])).toThrow('Invalid Slack webhook URL');
+  });
+
+  it('rejects empty keyword values', () => {
+    expect(() => validator.validate({
+      name: 'Alert',
+      category: 'breaking_news',
+      conditions: { keywords: [' '] }
+    }, [{ providerType: 'email', destination: 'user@example.com' }])).toThrow('Keywords must not be empty');
+  });
 });

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AlertConditions, Category, ProviderType } from '../types';
+import { isValidEmail, isValidHttpUrl } from '../input-validation';
 
 export interface AlertInput {
   name: string;
@@ -20,6 +21,13 @@ export class AlertValidator {
     if (!Array.isArray(channels) || channels.length === 0) {
       throw new Error('At least one notification channel is required');
     }
+    const conditions = body.conditions as Record<string, unknown>;
+    if ('keywords' in conditions &&
+        (!Array.isArray(conditions.keywords) ||
+          conditions.keywords.length === 0 ||
+          conditions.keywords.some((keyword) => typeof keyword !== 'string' || !keyword.trim()))) {
+      throw new Error('Keywords must not be empty');
+    }
     const normalizedChannels = channels.map((channel) => {
       if (!channel || typeof channel !== 'object') throw new Error('Invalid notification channel');
       const candidate = channel as Record<string, unknown>;
@@ -27,9 +35,16 @@ export class AlertValidator {
           typeof candidate.destination !== 'string' || !candidate.destination.trim()) {
         throw new Error('Invalid notification channel');
       }
+      const destination = candidate.destination.trim();
+      if (candidate.providerType === 'email' && !isValidEmail(destination)) {
+        throw new Error('Invalid email destination');
+      }
+      if (candidate.providerType === 'slack' && !isValidHttpUrl(destination)) {
+        throw new Error('Invalid Slack webhook URL');
+      }
       return {
         providerType: candidate.providerType as ProviderType,
-        destination: candidate.destination.trim()
+        destination
       };
     });
     return {

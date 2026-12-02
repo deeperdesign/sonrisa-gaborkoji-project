@@ -132,6 +132,13 @@
 - **Implementation:** Persist `(delivery_id, viewer_key)` history-hidden markers and filter them from the corresponding list query.
 - **Reversal trigger:** A future retention or compliance policy requiring physical deletion of delivery records.
 
+## D-028 — Record backend quality review findings
+
+- **Status:** Conditional MVP approval
+- **Decision:** Retain the current modular-monolith structure for the challenge, while treating durable queue recovery, runtime normalized-event validation, and deeper worker retry tests as required hardening before production use.
+- **Reason:** Core service boundaries, authorization, idempotency, and provider abstraction are sound, but failure recovery and API boundary coverage are not yet strong enough for production claims.
+- **Evidence:** `artifacts/reviews/backend-quality.md`
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

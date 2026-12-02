@@ -1,10 +1,10 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
 import { randomUUID } from 'node:crypto';
 import IORedis from 'ioredis';
 import { config } from '../config';
 import { DatabaseService } from '../infrastructure/database/database.service';
-import { AuthUser, DeliveryMessage, DeliveryUpdate, ProviderType } from '../types';
+import { DeliveryMessage, DeliveryUpdate, ProviderType } from '../types';
 import { ProviderRegistry } from './provider-registry';
 import { DeliveryUpdatePublisher } from './delivery-update.publisher';
 
@@ -13,7 +13,7 @@ interface DeliveryJob {
 }
 
 @Injectable()
-export class NotificationDeliveryService implements OnModuleDestroy {
+export class NotificationDeliveryService implements OnModuleInit, OnModuleDestroy {
   private readonly redis: IORedis;
   private readonly queue: Queue<DeliveryJob>;
   private readonly worker: Worker<DeliveryJob>;
@@ -32,48 +32,8 @@ export class NotificationDeliveryService implements OnModuleDestroy {
     );
   }
 
-  list(user: AuthUser): Record<string, unknown>[] {
-    const viewerKey = this.viewerKey(user);
-    const sql = user.role === 'admin'
-      ? `SELECT d.*, a.name AS alert_name, COALESCE(t.name, a.category) AS topic_name,
-          d.provider_type AS channel, d.updated_at AS timestamp
-         FROM notification_deliveries d
-         JOIN alerts a ON a.id = d.alert_id
-         LEFT JOIN topics t ON t.slug = a.category
-         LEFT JOIN delivery_history_hidden h ON h.delivery_id = d.id AND h.viewer_key = ?
-         WHERE h.delivery_id IS NULL
-         ORDER BY d.created_at DESC`
-      : `SELECT d.*, a.name AS alert_name, COALESCE(t.name, a.category) AS topic_name,
-          d.provider_type AS channel, d.updated_at AS timestamp
-         FROM notification_deliveries d
-         JOIN alerts a ON a.id = d.alert_id
-         LEFT JOIN topics t ON t.slug = a.category
-         LEFT JOIN delivery_history_hidden h ON h.delivery_id = d.id AND h.viewer_key = ?
-         WHERE h.delivery_id IS NULL AND a.user_id = ? ORDER BY d.created_at DESC`;
-    return (user.role === 'admin'
-      ? this.database.connection.prepare(sql).all(viewerKey)
-      : this.database.connection.prepare(sql).all(viewerKey, user.id)) as Record<string, unknown>[];
-  }
-
-  clearHistory(user: AuthUser): number {
-    const viewerKey = this.viewerKey(user);
-    const select = user.role === 'admin'
-      ? 'SELECT d.id FROM notification_deliveries d'
-      : 'SELECT d.id FROM notification_deliveries d JOIN alerts a ON a.id = d.alert_id WHERE a.user_id = ?';
-    const deliveries = (user.role === 'admin'
-      ? this.database.connection.prepare(select).all()
-      : this.database.connection.prepare(select).all(user.id)) as { id: string }[];
-    const insert = this.database.connection.prepare(
-      'INSERT OR IGNORE INTO delivery_history_hidden (delivery_id, viewer_key) VALUES (?, ?)'
-    );
-    const transaction = this.database.connection.transaction(() => {
-      let hidden = 0;
-      for (const delivery of deliveries) {
-        hidden += insert.run(delivery.id, viewerKey).changes;
-      }
-      return hidden;
-    });
-    return transaction();
+  async onModuleInit(): Promise<void> {
+    await this.requeuePending();
   }
 
   async enqueue(
@@ -93,12 +53,7 @@ export class NotificationDeliveryService implements OnModuleDestroy {
       'SELECT user_id FROM alerts WHERE id = ?'
     ).get(alertId) as { user_id: string } | undefined;
     if (!alert) throw new Error(`Alert not found: ${alertId}`);
-    await this.queue.add('deliver', { deliveryId }, {
-      jobId: idempotencyKey,
-      attempts: 3,
-      backoff: { type: 'exponential', delay: 1000 },
-      removeOnComplete: true
-    });
+    await this.schedule(deliveryId, idempotencyKey);
     this.publishUpdate({
       deliveryId,
       alertId,
@@ -108,6 +63,19 @@ export class NotificationDeliveryService implements OnModuleDestroy {
       updatedAt: createdAt
     });
     return true;
+  }
+
+  async requeuePending(eventId?: string): Promise<number> {
+    const sql = eventId
+      ? 'SELECT id, idempotency_key FROM notification_deliveries WHERE status = ? AND event_id = ?'
+      : 'SELECT id, idempotency_key FROM notification_deliveries WHERE status = ?';
+    const pending = (eventId
+      ? this.database.connection.prepare(sql).all('pending', eventId)
+      : this.database.connection.prepare(sql).all('pending')) as { id: string; idempotency_key: string }[];
+    for (const delivery of pending) {
+      await this.schedule(delivery.id, delivery.idempotency_key);
+    }
+    return pending.length;
   }
 
   private async process(deliveryId: string): Promise<void> {
@@ -152,8 +120,17 @@ export class NotificationDeliveryService implements OnModuleDestroy {
     this.updates.publish(update);
   }
 
-  private viewerKey(user: AuthUser): string {
-    return user.role === 'admin' ? 'admin' : `user:${user.id}`;
+  private async schedule(deliveryId: string, idempotencyKey: string): Promise<void> {
+    try {
+      await this.queue.add('deliver', { deliveryId }, {
+        jobId: idempotencyKey,
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 1000 },
+        removeOnComplete: true
+      });
+    } catch (error) {
+      console.error(`Could not schedule delivery ${deliveryId}; it remains pending for recovery`, error);
+    }
   }
 
   async onModuleDestroy(): Promise<void> {

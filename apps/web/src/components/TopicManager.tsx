@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Topic } from '../types';
 import { TopicDraft } from '../services/topic.service';
+import { validateTopicDraft } from '../validation/topic-form';
 
 interface TopicManagerProps {
   topics: Topic[];
@@ -54,6 +55,11 @@ export function TopicManager({ topics, loading, onSave, onDelete, onDemo }: Topi
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    const validation = validateTopicDraft(draft);
+    if (validation) {
+      setError(validation);
+      return;
+    }
     try {
       await onSave(selectedId, draft);
       setSelectedId(undefined);

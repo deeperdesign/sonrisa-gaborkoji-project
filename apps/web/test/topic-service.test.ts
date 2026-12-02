@@ -28,6 +28,30 @@ describe('TopicService', () => {
       credentialValue: 'secret',
       active: true
     });
+
+  });
+
+  it('sends null source values so an admin can return a topic to demo mode', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: 'topic-1' }), { status: 200 }));
+    const service = new TopicService(new ApiClient('http://api.test', fetcher));
+
+    await service.update('topic-1', {
+      name: 'News',
+      slug: 'news',
+      description: '',
+      apiUrl: '',
+      pollIntervalSeconds: '',
+      credentialType: '',
+      credentialValue: '',
+      active: true
+    });
+
+    const request = fetcher.mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(String(request.body))).toEqual(expect.objectContaining({
+      apiUrl: null,
+      pollIntervalSeconds: null,
+      credentialType: null
+    }));
   });
 
   it('calls the selected topic demo endpoint', async () => {

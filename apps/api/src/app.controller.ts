@@ -22,9 +22,11 @@ import { AuthService } from './auth/auth.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { EventProcessingService } from './events/event-processing.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
+import { DeliveryHistoryService } from './notifications/delivery-history.service';
 import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 import { NormalizedEvent } from './types';
 import { TopicInUseError, TopicService } from './topics/topic.service';
+import { isValidEmail } from './input-validation';
 
 @Controller()
 export class AppController {
@@ -33,6 +35,7 @@ export class AppController {
     private readonly authCookies: AuthCookieService,
     private readonly alertsService: AlertService,
     private readonly events: EventProcessingService,
+    private readonly deliveryHistory: DeliveryHistoryService,
     private readonly deliveryService: NotificationDeliveryService,
     private readonly deliveryUpdates: DeliveryUpdatePublisher,
     private readonly topics: TopicService,
@@ -46,7 +49,11 @@ export class AppController {
 
   @Post('/auth/login')
   login(@Body() body: { email?: string; password?: string }, @Res({ passthrough: true }) response: Response) {
-    const user = body.email && body.password ? this.auth.authenticate(body.email, body.password) : undefined;
+    if (typeof body.email !== 'string' || !isValidEmail(body.email.trim()) ||
+        typeof body.password !== 'string' || !body.password.trim()) {
+      throw new HttpException('Enter a valid email and password', HttpStatus.BAD_REQUEST);
+    }
+    const user = this.auth.authenticate(body.email.trim(), body.password);
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
@@ -133,13 +140,13 @@ export class AppController {
   @UseGuards(AuthGuard)
   @Get('/deliveries')
   deliveries(@Req() req: AuthenticatedRequest) {
-    return this.deliveryService.list(req.user);
+    return this.deliveryHistory.list(req.user);
   }
 
   @UseGuards(AuthGuard)
   @Delete('/deliveries/history')
   clearDeliveryHistory(@Req() req: AuthenticatedRequest) {
-    return { status: 'cleared', hidden: this.deliveryService.clearHistory(req.user) };
+    return { status: 'cleared', hidden: this.deliveryHistory.clearHistory(req.user) };
   }
 
   @UseGuards(AuthGuard)
@@ -222,7 +229,7 @@ export class AppController {
   @Get('/admin/deliveries')
   adminDeliveries(@Req() req: AuthenticatedRequest) {
     if (req.user.role !== 'admin') throw new HttpException('Administrator access required', HttpStatus.FORBIDDEN);
-    return this.deliveryService.list(req.user);
+    return this.deliveryHistory.list(req.user);
   }
 
   private topicError(error: unknown): HttpException {

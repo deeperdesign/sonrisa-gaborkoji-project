@@ -22,7 +22,7 @@ docker run --rm \
   sonrisa-gaborkoji-project-api npm test --workspace @world-alerts/api
 ```
 
-The current backend unit suite passed 9 suites and 32 tests in the Node 22 Docker environment. The frontend unit suite passed 5 files and 15 tests.
+The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 7 files and 29 tests.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
 
@@ -69,3 +69,13 @@ With `docker compose up -d --build`:
 - Added frontend tests for dashboard aggregation and the admin demo-event request contract.
 - The new alert lifecycle tests exposed and verified a fix for invalid SQLite quoting in destination redaction.
 - Coverage remains unit-focused; no coverage percentage is claimed because the repository does not currently configure a coverage threshold or reporting workflow.
+
+## Backend quality review
+
+- Review artifact: `artifacts/reviews/backend-quality.md`.
+- Coverage command reported 78.88% statements, 62.09% branches, 81.81% functions, and 82.13% lines.
+- Provider adapter tests now cover local results and representative live success/failure mapping.
+- Runtime normalized-event validation is covered by focused malformed-input tests.
+- Pending delivery rows are requeued on startup and duplicate-event reconciliation with deterministic BullMQ job IDs.
+- Delivery-history persistence is isolated in `DeliveryHistoryService`.
+- Deeper worker retry and full HTTP controller tests remain documented follow-up work.
