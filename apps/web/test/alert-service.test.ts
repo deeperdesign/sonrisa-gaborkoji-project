@@ -15,7 +15,7 @@ describe('AlertService', () => {
       destination: ' user@example.com '
     };
 
-    await service.create('token-1', draft);
+    await service.create(draft);
 
     const request = fetcher.mock.calls[0][1] as RequestInit;
     expect(JSON.parse(String(request.body))).toEqual({

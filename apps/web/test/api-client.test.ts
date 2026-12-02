@@ -6,7 +6,7 @@ describe('ApiClient', () => {
     const fetcher = vi.fn().mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
     const client = new ApiClient('http://api.test', fetcher);
 
-    await expect(client.request<{ ok: boolean }>('/me', 'token-1')).resolves.toEqual({ ok: true });
+    await expect(client.request<{ ok: boolean }>('/me')).resolves.toEqual({ ok: true });
 
     expect(fetcher).toHaveBeenCalledWith('http://api.test/me', expect.objectContaining({
       headers: expect.any(Headers)
@@ -14,7 +14,8 @@ describe('ApiClient', () => {
     const request = fetcher.mock.calls[0][1] as RequestInit;
     const headers = request.headers as Headers;
     expect(headers.get('content-type')).toBe('application/json');
-    expect(headers.get('authorization')).toBe('Bearer token-1');
+    expect(headers.get('authorization')).toBeNull();
+    expect(request.credentials).toBe('include');
   });
 
   it('normalizes failed responses into an ApiError with status', async () => {

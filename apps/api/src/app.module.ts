@@ -1,10 +1,13 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AppController } from './app.controller';
 import { AuthGuard } from './auth.guard';
 import { AlertService } from './alerts/alert.service';
 import { AlertValidator } from './alerts/alert-validator';
+import { AuthCookieService } from './auth/auth-cookie.service';
 import { AuthService } from './auth/auth.service';
+import { OriginGuard } from './auth/origin.guard';
 import { config } from './config';
 import { EventProcessingService } from './events/event-processing.service';
 import { DatabaseService } from './infrastructure/database/database.service';
@@ -22,12 +25,15 @@ import { ProviderRegistry } from './notifications/provider-registry';
   providers: [
     DatabaseService,
     AuthService,
+    AuthCookieService,
+    OriginGuard,
     AlertValidator,
     AlertService,
     ProviderRegistry,
     NotificationDeliveryService,
     EventProcessingService,
-    AuthGuard
+    AuthGuard,
+    { provide: APP_GUARD, useClass: OriginGuard }
   ]
 })
 export class AppModule {}

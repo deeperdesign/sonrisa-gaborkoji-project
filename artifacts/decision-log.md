@@ -86,6 +86,40 @@
 - **Reason:** The discovery gates are resolved and the user explicitly authorized proceeding after the open-question audit.
 - **Constraint:** Non-blocking implementation details must remain documented and must not silently expand scope.
 
+## D-013 — Propose an HttpOnly cookie browser session
+
+- **Status:** Proposed; awaiting implementation approval
+- **Decision:** Persist the existing short-lived JWT in an HttpOnly, SameSite=Lax cookie. Restore the browser session through `GET /me`, clear it through `POST /auth/logout`, and remove browser-readable token state.
+- **Reason:** The current in-memory frontend token is lost on refresh. A cookie solves persistence while preserving the approved JWT architecture and avoiding local-storage token exposure or a new session store.
+- **Alternatives rejected:** Opaque Redis-backed sessions add infrastructure and lifecycle scope; local/session storage exposes the token to JavaScript.
+- **Validation needed:** Cookie attributes, credentialed CORS, session restore, logout, invalid/expired cookies, CSRF/origin controls, and unchanged role/ownership behavior.
+- **Approval needed:** Cookie lifetime, SameSite/Secure policy, logout contract, and origin validation behavior.
+
+## D-014 — Approve two-hour authentication cookie lifetime
+
+- **Status:** Confirmed by user
+- **Decision:** Use a two-hour browser authentication cookie lifetime, matching the existing JWT expiry.
+- **Reason:** Preserves the current security boundary without introducing refresh-token complexity.
+
+## D-015 — Approve authentication cookie security attributes
+
+- **Status:** Confirmed by user
+- **Decision:** Use an HttpOnly cookie with SameSite=Lax and Path=/; use Secure=false only for local HTTP development and Secure=true for HTTPS production; restrict credentialed CORS to an explicit frontend origin.
+- **Reason:** Prevents browser JavaScript token access while keeping local Docker development functional and avoiding wildcard credentialed CORS.
+
+## D-016 — Approve cookie-session logout contract
+
+- **Status:** Confirmed by user
+- **Decision:** Add `POST /auth/logout`, clear the authentication cookie, return `{ "status": "signed_out" }`, and clear frontend session state. The endpoint is safe when no cookie exists.
+- **Reason:** Provides an explicit, idempotent browser logout flow without exposing token state.
+
+## D-017 — Approve origin validation for cookie authentication
+
+- **Status:** Confirmed by user
+- **Decision:** Configure an explicit frontend origin, enable credentialed CORS for that origin, and reject state-changing browser requests with a mismatched `Origin`. Requests without an `Origin` remain available for local API tooling.
+- **Reason:** Cookie authentication requires an explicit cross-origin policy and basic CSRF resistance without adding a separate token mechanism to the MVP.
+- **Constraint:** A future `SameSite=None` deployment requires a dedicated CSRF-token design.
+
 ## D-009 — Use bounded operational administration
 
 - **Status:** Confirmed by user direction

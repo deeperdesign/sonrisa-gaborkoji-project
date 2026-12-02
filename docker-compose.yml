@@ -13,6 +13,8 @@ services:
       API_PORT: 3000
       DATABASE_PATH: /app/data/alerts.sqlite
       REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       JWT_SECRET: ${JWT_SECRET:-change-me-for-local-development}
       PROVIDER_MODE: ${PROVIDER_MODE:-local}
       EMAIL_FROM: ${EMAIL_FROM:-}

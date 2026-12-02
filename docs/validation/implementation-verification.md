@@ -49,3 +49,4 @@ With `docker compose up -d --build`:
 - Refactored Docker API build passed.
 - Refactored Compose smoke test passed for authentication, alert creation, matching delivery, duplicate event handling, and non-admin event rejection.
 - Frontend browser-fetch regression fixed; frontend unit suite passes 9 tests and Compose serves the updated web bundle with HTTP 200.
+- Cookie authentication validation passed: login returned no JWT in the body and set an HttpOnly two-hour cookie; `/me` restored the session; logout cleared it; post-logout `/me` returned 401; mismatched Origin returned 403.

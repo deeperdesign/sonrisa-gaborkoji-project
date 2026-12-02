@@ -25,7 +25,6 @@ export interface Delivery {
 }
 
 export interface LoginResponse {
-  accessToken: string;
   user: User;
 }
 

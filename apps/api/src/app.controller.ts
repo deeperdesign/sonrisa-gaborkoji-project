@@ -9,10 +9,13 @@ import {
   Patch,
   Post,
   Req,
+  Res,
   UseGuards
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Response } from 'express';
 import { AlertService } from './alerts/alert.service';
+import { AuthCookieService } from './auth/auth-cookie.service';
 import { AuthService } from './auth/auth.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { EventProcessingService } from './events/event-processing.service';
@@ -23,6 +26,7 @@ import { NormalizedEvent } from './types';
 export class AppController {
   constructor(
     private readonly auth: AuthService,
+    private readonly authCookies: AuthCookieService,
     private readonly alertsService: AlertService,
     private readonly events: EventProcessingService,
     private readonly deliveryService: NotificationDeliveryService,
@@ -35,15 +39,19 @@ export class AppController {
   }
 
   @Post('/auth/login')
-  login(@Body() body: { email?: string; password?: string }) {
+  login(@Body() body: { email?: string; password?: string }, @Res({ passthrough: true }) response: Response) {
     const user = body.email && body.password ? this.auth.authenticate(body.email, body.password) : undefined;
     if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
-    return {
-      accessToken: this.jwt.sign({ sub: user.id, role: user.role }),
-      user: { id: user.id, email: user.email, role: user.role }
-    };
+    this.authCookies.setToken(response, this.jwt.sign({ sub: user.id, role: user.role }));
+    return { user };
+  }
+
+  @Post('/auth/logout')
+  logout(@Res({ passthrough: true }) response: Response) {
+    this.authCookies.clearToken(response);
+    return { status: 'signed_out' };
   }
 
   @UseGuards(AuthGuard)
