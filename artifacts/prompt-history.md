@@ -38,3 +38,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Check the repository against the client's required commits, prompt history, working evidence, and planned deliverables.
 - **Outcome:** All four acceptance categories passed. The audit is recorded in `artifacts/reviews/client-acceptance-audit-2026-12-02.md`; documented demo limitations remain explicit.
+
+## 2026-12-02 — API documentation investigation
+
+- **Purpose:** Investigate whether OpenAPI or GraphQL should document the current API and identify required refactoring.
+- **Outcome:** The agent team recommended incremental OpenAPI/Swagger documentation of the existing REST boundary. GraphQL was rejected for this MVP because it would introduce a second contract and substantial resolver/frontend migration. Findings are recorded in `artifacts/reviews/api-documentation-investigation-2026-12-02.md`.
