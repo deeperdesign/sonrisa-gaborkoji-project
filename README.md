@@ -35,7 +35,7 @@ Demo accounts:
 - Queue recovery is durable at the SQLite pending-delivery record level and retries pending work at startup or duplicate-event reconciliation. A Redis outage still delays delivery until Redis is available again.
 - Production startup rejects the default JWT secret and insecure authentication cookies. Set `JWT_SECRET` and `AUTH_COOKIE_SECURE=true` explicitly when `NODE_ENV=production`.
 
-The default `PROVIDER_MODE=local` records deterministic provider results without network calls. To enable live delivery, copy `.env.example` to `.env`, set `PROVIDER_MODE=live`, provide SMTP and/or Slack configuration, and restart the API. Live delivery is not considered verified until a real credentialed integration test succeeds.
+The default `PROVIDER_MODE=local` records deterministic provider results without network calls. To enable live delivery, copy `.env.example` to `.env`, set `PROVIDER_MODE=live`, provide SMTP and/or Slack configuration, and restart the API. For Gmail, use `SMTP_HOST=smtp.gmail.com`, port `587` (STARTTLS) or `465` (TLS), the Gmail address as `SMTP_USER`, and a Google App Password as `SMTP_PASSWORD`; 2-Step Verification must be enabled. `EMAIL_FROM` should be that account or an authorized Gmail alias. OAuth2 is not currently configured. Live delivery is not considered verified until a real credentialed integration test succeeds.
 
 ## Docker Compose
 
