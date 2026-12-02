@@ -12,15 +12,20 @@ import {
   UseGuards
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import bcrypt from 'bcryptjs';
-import { AppService } from './app.service';
+import { AlertService } from './alerts/alert.service';
+import { AuthService } from './auth/auth.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
+import { EventProcessingService } from './events/event-processing.service';
+import { NotificationDeliveryService } from './notifications/notification-delivery.service';
 import { NormalizedEvent } from './types';
 
 @Controller()
 export class AppController {
   constructor(
-    private readonly app: AppService,
+    private readonly auth: AuthService,
+    private readonly alertsService: AlertService,
+    private readonly events: EventProcessingService,
+    private readonly deliveryService: NotificationDeliveryService,
     private readonly jwt: JwtService
   ) {}
 
@@ -31,8 +36,8 @@ export class AppController {
 
   @Post('/auth/login')
   login(@Body() body: { email?: string; password?: string }) {
-    const user = body.email ? this.app.findUser(body.email) : undefined;
-    if (!user || !body.password || !bcrypt.compareSync(body.password, user.password_hash)) {
+    const user = body.email && body.password ? this.auth.authenticate(body.email, body.password) : undefined;
+    if (!user) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
     return {
@@ -50,14 +55,14 @@ export class AppController {
   @UseGuards(AuthGuard)
   @Get('/alerts')
   alerts(@Req() req: AuthenticatedRequest) {
-    return this.app.listAlerts(req.user);
+    return this.alertsService.list(req.user);
   }
 
   @UseGuards(AuthGuard)
   @Post('/alerts')
   createAlert(@Req() req: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
     try {
-      return this.app.createAlert(req.user, body);
+      return this.alertsService.create(req.user, body);
     } catch (error) {
       throw new HttpException(error instanceof Error ? error.message : 'Invalid alert', HttpStatus.BAD_REQUEST);
     }
@@ -66,7 +71,7 @@ export class AppController {
   @UseGuards(AuthGuard)
   @Get('/alerts/:id')
   alert(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
-    const alert = this.app.getAlert(id, req.user);
+    const alert = this.alertsService.get(id, req.user);
     if (!alert) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
     return alert;
   }
@@ -75,7 +80,7 @@ export class AppController {
   @Patch('/alerts/:id')
   updateAlert(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: Record<string, unknown>) {
     try {
-      const alert = this.app.updateAlert(id, req.user, body);
+      const alert = this.alertsService.update(id, req.user, body);
       if (!alert) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
       return alert;
     } catch (error) {
@@ -87,21 +92,21 @@ export class AppController {
   @UseGuards(AuthGuard)
   @Delete('/alerts/:id')
   deleteAlert(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
-    if (!this.app.deleteAlert(id, req.user)) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
+    if (!this.alertsService.delete(id, req.user)) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
     return { status: 'deleted' };
   }
 
   @UseGuards(AuthGuard)
   @Get('/deliveries')
   deliveries(@Req() req: AuthenticatedRequest) {
-    return this.app.listDeliveries(req.user);
+    return this.deliveryService.list(req.user);
   }
 
   @UseGuards(AuthGuard)
   @Post('/admin/events')
   async ingestEvent(@Req() req: AuthenticatedRequest, @Body() event: NormalizedEvent) {
     try {
-      return await this.app.ingestEvent(req.user, event);
+      return await this.events.ingest(req.user, event);
     } catch (error) {
       const status = error instanceof Error && error.message.includes('Administrator') ? HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
       throw new HttpException(error instanceof Error ? error.message : 'Invalid event', status);
@@ -112,13 +117,13 @@ export class AppController {
   @Get('/admin/alerts')
   adminAlerts(@Req() req: AuthenticatedRequest) {
     if (req.user.role !== 'admin') throw new HttpException('Administrator access required', HttpStatus.FORBIDDEN);
-    return this.app.listAlerts(req.user);
+    return this.alertsService.list(req.user);
   }
 
   @UseGuards(AuthGuard)
   @Get('/admin/deliveries')
   adminDeliveries(@Req() req: AuthenticatedRequest) {
     if (req.user.role !== 'admin') throw new HttpException('Administrator access required', HttpStatus.FORBIDDEN);
-    return this.app.listDeliveries(req.user);
+    return this.deliveryService.list(req.user);
   }
 }

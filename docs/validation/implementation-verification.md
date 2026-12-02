@@ -41,3 +41,10 @@ With `docker compose up -d --build`:
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
 - Only the focused matching test suite exists; broader API integration coverage remains future work.
 - Host Node.js 26 cannot install the current `better-sqlite3` dependency reliably; the reproducible validation environment is Node.js 22 in Docker.
+
+## Backend refactor validation
+
+- Split the former `AppService` into identity, alert, event-processing, notification-delivery, provider, and database services.
+- `npm test` passed with 3 suites and 14 tests.
+- Refactored Docker API build passed.
+- Refactored Compose smoke test passed for authentication, alert creation, matching delivery, duplicate event handling, and non-admin event rejection.

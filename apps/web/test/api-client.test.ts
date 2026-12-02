@@ -1,0 +1,28 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiClient, ApiError } from '../src/api/api-client';
+
+describe('ApiClient', () => {
+  it('adds JSON and bearer headers and returns the decoded response', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+    const client = new ApiClient('http://api.test', fetcher);
+
+    await expect(client.request<{ ok: boolean }>('/me', 'token-1')).resolves.toEqual({ ok: true });
+
+    expect(fetcher).toHaveBeenCalledWith('http://api.test/me', expect.objectContaining({
+      headers: expect.any(Headers)
+    }));
+    const request = fetcher.mock.calls[0][1] as RequestInit;
+    const headers = request.headers as Headers;
+    expect(headers.get('content-type')).toBe('application/json');
+    expect(headers.get('authorization')).toBe('Bearer token-1');
+  });
+
+  it('normalizes failed responses into an ApiError with status', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response('invalid alert', { status: 400 }));
+    const client = new ApiClient('http://api.test', fetcher);
+
+    await expect(client.request('/alerts')).rejects.toEqual(
+      new ApiError('invalid alert', 400)
+    );
+  });
+});
