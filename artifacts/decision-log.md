@@ -117,6 +117,13 @@
 - **Findings:** `artifacts/reviews/notification-modularity.md`
 - **Reversal trigger:** Select a WhatsApp transport and approve its credential, destination, opt-in, template, timeout, retry, and live-integration policy.
 
+## D-026 — Enforce user-owned alert management
+
+- **Status:** Confirmed by user
+- **Decision:** Regular users create and manage their own alerts. Administrators do not see the alert creation form or personal alert list, cannot create or delete alerts, and may only enable or disable existing alerts as an operational control.
+- **Reason:** The source brief assigns alert setup to users and separates that capability from the administration view. Hiding controls alone is insufficient, so the API enforces the same boundary.
+- **Evidence:** `artifacts/reviews/role-workflow-audit.md`
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

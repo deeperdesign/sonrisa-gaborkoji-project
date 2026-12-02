@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Response } from 'express';
-import { AlertService } from './alerts/alert.service';
+import { AlertAuthorizationError, AlertService } from './alerts/alert.service';
 import { AuthCookieService } from './auth/auth-cookie.service';
 import { AuthService } from './auth/auth.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
@@ -84,6 +84,9 @@ export class AppController {
     try {
       return this.alertsService.create(req.user, body);
     } catch (error) {
+      if (error instanceof AlertAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
       throw new HttpException(error instanceof Error ? error.message : 'Invalid alert', HttpStatus.BAD_REQUEST);
     }
   }
@@ -105,6 +108,9 @@ export class AppController {
       return alert;
     } catch (error) {
       if (error instanceof HttpException) throw error;
+      if (error instanceof AlertAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
       throw new HttpException(error instanceof Error ? error.message : 'Invalid alert', HttpStatus.BAD_REQUEST);
     }
   }
@@ -112,7 +118,15 @@ export class AppController {
   @UseGuards(AuthGuard)
   @Delete('/alerts/:id')
   deleteAlert(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
-    if (!this.alertsService.delete(id, req.user)) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
+    try {
+      if (!this.alertsService.delete(id, req.user)) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      if (error instanceof AlertAuthorizationError) {
+        throw new HttpException(error.message, HttpStatus.FORBIDDEN);
+      }
+      throw new HttpException('Could not delete alert', HttpStatus.BAD_REQUEST);
+    }
     return { status: 'deleted' };
   }
 

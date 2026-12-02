@@ -36,3 +36,4 @@
 | User alert removal | Authenticated users can remove their own alert and the dashboard removes it after successful deletion | User dashboard remove action, confirmation, `DELETE /alerts/:id` ownership path, frontend alert-service test | Passed |
 | Channel-specific recipient input | Email alerts show an email recipient field and Slack alerts show a Slack webhook URL field | Alert form channel selection and validation tests | Passed |
 | Notification modularity review | Provider seams, channel contracts, registration, configuration, and frontend coupling reviewed for future channels | `artifacts/reviews/notification-modularity.md`; backend Docker tests; frontend tests | Passed with medium findings |
+| Role workflow authorization | Users manage personal alerts; admins manage operational topics/events and cannot create or delete alerts | `artifacts/reviews/role-workflow-audit.md`; backend and frontend role regression tests | Passed |

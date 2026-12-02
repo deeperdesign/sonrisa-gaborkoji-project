@@ -46,6 +46,23 @@ describe('AlertService', () => {
     ]);
   });
 
+  it('does not request user alerts for an administrator dashboard', async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'admin-1', email: 'admin@example.com', role: 'admin' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: 'delivery-1' }]), { status: 200 }));
+    const service = new AlertService(new ApiClient('http://api.test', fetcher));
+
+    await expect(service.loadDashboard()).resolves.toEqual({
+      user: { id: 'admin-1', email: 'admin@example.com', role: 'admin' },
+      alerts: [],
+      deliveries: [{ id: 'delivery-1' }]
+    });
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      'http://api.test/me',
+      'http://api.test/deliveries'
+    ]);
+  });
+
   it('deletes an alert through the authenticated API', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     const service = new AlertService(new ApiClient('http://api.test', fetcher));

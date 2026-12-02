@@ -33,9 +33,9 @@ export class AlertService {
     alerts: Alert[];
     deliveries: Delivery[];
   }> {
-    const [user, alerts, deliveries] = await Promise.all([
-      this.api.request<User>('/me'),
-      this.list(),
+    const user = await this.api.request<User>('/me');
+    const [alerts, deliveries] = await Promise.all([
+      user.role === 'user' ? this.list() : Promise.resolve([]),
       this.listDeliveries()
     ]);
     return { user, alerts, deliveries };

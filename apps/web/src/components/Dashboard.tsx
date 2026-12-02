@@ -30,9 +30,9 @@ export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopi
         <button onClick={onSignOut}>Sign out</button>
       </header>
       <section className="grid">
-        <AlertForm onSubmit={onCreateAlert} loading={loading} topics={topics} />
+        {user.role === 'user' && <AlertForm onSubmit={onCreateAlert} loading={loading} topics={topics} />}
         <div>
-          <AlertList alerts={alerts} onDelete={onDeleteAlert} deletingId={deletingAlertId} />
+          {user.role === 'user' && <AlertList alerts={alerts} onDelete={onDeleteAlert} deletingId={deletingAlertId} />}
           {user.role === 'admin' && <TopicManager topics={adminTopics} loading={loading} onSave={onSaveTopic} onDelete={onDeleteTopic} onDemo={onDemoEvent} />}
         </div>
       </section>

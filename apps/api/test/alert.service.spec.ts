@@ -1,4 +1,4 @@
-import { AlertService } from '../src/alerts/alert.service';
+import { AlertAuthorizationError, AlertService } from '../src/alerts/alert.service';
 import { AlertValidator } from '../src/alerts/alert-validator';
 import { DatabaseService } from '../src/infrastructure/database/database.service';
 import { createDatabase } from '../src/infrastructure/database/schema';
@@ -85,5 +85,36 @@ describe('AlertService', () => {
     expect(updated?.channels).toEqual([
       expect.objectContaining({ providerType: 'slack', destination: 'https://hooks.slack.com/services/new' })
     ]);
+  });
+
+  it('prevents administrators from creating or deleting alerts', () => {
+    expect(() => service.create(admin, {
+      name: 'Admin alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] },
+      channels: [{ providerType: 'email', destination: 'admin@example.com' }]
+    })).toThrow(AlertAuthorizationError);
+
+    const alert = service.create(user, {
+      name: 'User alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] },
+      channels: [{ providerType: 'email', destination: 'user@example.com' }]
+    });
+    expect(() => service.delete(String(alert?.id), admin)).toThrow(AlertAuthorizationError);
+  });
+
+  it('limits administrators to enabling or disabling existing alerts', () => {
+    const alert = service.create(user, {
+      name: 'User alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] },
+      channels: [{ providerType: 'email', destination: 'user@example.com' }]
+    });
+
+    expect(() => service.update(String(alert?.id), admin, { name: 'Renamed' }))
+      .toThrow(AlertAuthorizationError);
+    expect(service.update(String(alert?.id), admin, { enabled: false }))
+      .toEqual(expect.objectContaining({ enabled: false }));
   });
 });

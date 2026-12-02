@@ -11,6 +11,8 @@ export type HydratedAlert = Record<string, unknown> & {
   channels: { id: unknown; providerType: unknown; destination: unknown }[];
 };
 
+export class AlertAuthorizationError extends Error {}
+
 @Injectable()
 export class AlertService {
   constructor(
@@ -40,6 +42,7 @@ export class AlertService {
   }
 
   create(user: AuthUser, body: Record<string, unknown>): HydratedAlert | undefined {
+    if (user.role !== 'user') throw new AlertAuthorizationError('Only users can create alerts');
     const input = this.validator.validate(body, body.channels);
     if (!this.topics.isActiveSlug(input.category)) throw new Error('Unsupported alert topic');
     const id = randomUUID();
@@ -55,6 +58,12 @@ export class AlertService {
   }
 
   update(id: string, user: AuthUser, body: Record<string, unknown>): HydratedAlert | undefined {
+    if (user.role === 'admin') {
+      const fields = Object.keys(body);
+      if (fields.length !== 1 || fields[0] !== 'enabled' || typeof body.enabled !== 'boolean') {
+        throw new AlertAuthorizationError('Administrators can only change alert status');
+      }
+    }
     const current = this.get(id, user);
     if (!current) return undefined;
     const input = this.validator.validate(
@@ -77,6 +86,7 @@ export class AlertService {
   }
 
   delete(id: string, user: AuthUser): boolean {
+    if (user.role === 'admin') throw new AlertAuthorizationError('Administrators cannot delete alerts');
     if (!this.get(id, user)) return false;
     const now = new Date().toISOString();
     this.database.connection.transaction(() => {
