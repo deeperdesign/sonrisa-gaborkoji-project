@@ -74,4 +74,15 @@ describe('AlertService', () => {
       expect.objectContaining({ method: 'DELETE' })
     );
   });
+
+  it('clears only the current viewer delivery history', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'cleared', hidden: 2 }), { status: 200 }));
+    const service = new AlertService(new ApiClient('http://api.test', fetcher));
+
+    await expect(service.clearDeliveryHistory()).resolves.toEqual({ status: 'cleared', hidden: 2 });
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://api.test/deliveries/history',
+      expect.objectContaining({ method: 'DELETE' })
+    );
+  });
 });

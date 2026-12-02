@@ -37,3 +37,4 @@
 | Channel-specific recipient input | Email alerts show an email recipient field and Slack alerts show a Slack webhook URL field | Alert form channel selection and validation tests | Passed |
 | Notification modularity review | Provider seams, channel contracts, registration, configuration, and frontend coupling reviewed for future channels | `artifacts/reviews/notification-modularity.md`; backend Docker tests; frontend tests | Passed with medium findings |
 | Role workflow authorization | Users manage personal alerts; admins manage operational topics/events and cannot create or delete alerts | `artifacts/reviews/role-workflow-audit.md`; backend and frontend role regression tests | Passed |
+| Viewer-specific delivery history clearing | User clearing hides only user history; admin clearing hides only admin history | `delivery-history.spec.ts`, frontend service test, API/web build | Passed |

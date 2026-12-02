@@ -82,6 +82,11 @@ export function createDatabase(path: string): Database.Database {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS delivery_history_hidden (
+      delivery_id TEXT NOT NULL REFERENCES notification_deliveries(id),
+      viewer_key TEXT NOT NULL,
+      PRIMARY KEY (delivery_id, viewer_key)
+    );
     CREATE TABLE IF NOT EXISTS delivery_attempts (
       id TEXT PRIMARY KEY,
       delivery_id TEXT NOT NULL REFERENCES notification_deliveries(id),

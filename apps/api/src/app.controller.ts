@@ -137,6 +137,12 @@ export class AppController {
   }
 
   @UseGuards(AuthGuard)
+  @Delete('/deliveries/history')
+  clearDeliveryHistory(@Req() req: AuthenticatedRequest) {
+    return { status: 'cleared', hidden: this.deliveryService.clearHistory(req.user) };
+  }
+
+  @UseGuards(AuthGuard)
   @Sse('/events/deliveries')
   deliveryEvents(@Req() req: AuthenticatedRequest) {
     return this.deliveryUpdates.subscribe(req.user);

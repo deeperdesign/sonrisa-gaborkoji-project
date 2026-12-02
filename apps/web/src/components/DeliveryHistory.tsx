@@ -1,9 +1,20 @@
 import { Delivery } from '../types';
 
-export function DeliveryHistory({ deliveries }: { deliveries: Delivery[] }) {
+interface DeliveryHistoryProps {
+  deliveries: Delivery[];
+  onClear: () => Promise<void>;
+  clearing: boolean;
+}
+
+export function DeliveryHistory({ deliveries, onClear, clearing }: DeliveryHistoryProps) {
   return (
     <section className="card">
-      <h2>Delivery history</h2>
+      <div className="section-header">
+        <h2>Delivery history</h2>
+        <button type="button" onClick={onClear} disabled={clearing || deliveries.length === 0}>
+          {clearing ? 'Deleting…' : 'Delete history'}
+        </button>
+      </div>
       {deliveries.length === 0 ? <p>No deliveries yet.</p> : <ul>{deliveries.map((delivery) => (
         <li key={delivery.id}>
           <strong>{delivery.alert_name}</strong>

@@ -1,0 +1,1 @@
+add an option to delete the delivery history both for user and for admin too , users can delete only their delivery history, this shall be user specific so if user delets their delivery history admin still can see it , if admin delets delivery history user still can see their own

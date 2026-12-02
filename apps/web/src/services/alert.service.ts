@@ -28,6 +28,10 @@ export class AlertService {
     return this.api.request<Delivery[]>('/deliveries');
   }
 
+  clearDeliveryHistory(): Promise<{ status: string; hidden: number }> {
+    return this.api.request<{ status: string; hidden: number }>('/deliveries/history', { method: 'DELETE' });
+  }
+
   async loadDashboard(): Promise<{
     user: User;
     alerts: Alert[];

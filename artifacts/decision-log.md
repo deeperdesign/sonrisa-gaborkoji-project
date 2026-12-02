@@ -124,6 +124,14 @@
 - **Reason:** The source brief assigns alert setup to users and separates that capability from the administration view. Hiding controls alone is insufficient, so the API enforces the same boundary.
 - **Evidence:** `artifacts/reviews/role-workflow-audit.md`
 
+## D-027 — Scope delivery-history clearing to the viewer
+
+- **Status:** Confirmed by user
+- **Decision:** “Delete delivery history” hides all currently visible delivery records only for the requesting user or administrator. It does not delete shared delivery records, cancel queued work, or affect the other audience's history.
+- **Reason:** Delivery records are shared operational evidence, while each audience needs independent history visibility.
+- **Implementation:** Persist `(delivery_id, viewer_key)` history-hidden markers and filter them from the corresponding list query.
+- **Reversal trigger:** A future retention or compliance policy requiring physical deletion of delivery records.
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

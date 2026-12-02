@@ -25,6 +25,7 @@ export function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [deletingAlertId, setDeletingAlertId] = useState<string>();
+  const [clearingDeliveryHistory, setClearingDeliveryHistory] = useState(false);
 
   const loadDashboard = async () => {
     const dashboard = await alertService.loadDashboard();
@@ -118,6 +119,20 @@ export function App() {
     }
   };
 
+  const clearDeliveryHistory = async () => {
+    if (deliveries.length === 0 || !window.confirm('Delete your delivery history?')) return;
+    setClearingDeliveryHistory(true);
+    setError('');
+    try {
+      await alertService.clearDeliveryHistory();
+      setDeliveries([]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not delete delivery history');
+    } finally {
+      setClearingDeliveryHistory(false);
+    }
+  };
+
   const refreshTopics = async () => {
     const availableTopics = await topicService.list();
     setTopics(availableTopics);
@@ -172,6 +187,7 @@ export function App() {
       <Dashboard user={user} alerts={alerts} deliveries={deliveries} loading={loading}
         topics={topics} adminTopics={adminTopics} onCreateAlert={createAlert}
         onDeleteAlert={deleteAlert} deletingAlertId={deletingAlertId}
+        onClearDeliveryHistory={clearDeliveryHistory} clearingDeliveryHistory={clearingDeliveryHistory}
         onSaveTopic={saveTopic} onDeleteTopic={deleteTopic} onDemoEvent={sendDemoEvent}
         onSignOut={signOut} />
     </>
