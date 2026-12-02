@@ -2,7 +2,7 @@
 
 World Alerts is a demonstrable alert-management MVP for important world events. Users define structured alerts for database-backed event topics, choose email and/or Slack notification channels, and review delivery history. Administrators manage topics, submit deterministic demo events, and inspect operational activity.
 
-The application is intentionally a local/demo MVP. It uses SQLite as the durable store, Redis/BullMQ for background delivery work, NestJS for the API, and React/Vite for the web interface.
+The application is intentionally a local/demo MVP. It uses SQLite as the durable store, Redis/BullMQ for background delivery work, NestJS for the API, React/Vite for the web interface, and nginx to serve the production web build.
 
 ## Authorship and AI Assistance
 
@@ -15,15 +15,18 @@ human direction and review. AI tools are not project authors or copyright holder
 ## Architecture
 
 World Alerts is a small full-stack TypeScript application composed of a React/Vite
-single-page web client, a NestJS HTTP API, SQLite persistence, and Redis-backed
-background delivery processing.
+single-page web client, an nginx web runtime, a NestJS HTTP API, SQLite persistence,
+and Redis-backed background delivery processing.
 
 ```text
 Browser
   |
-  | REST/JSON, session cookie, and SSE delivery updates
+  | static assets
   v
-React + Vite web app
+nginx web runtime
+  |
+  | React/Vite single-page application
+  | REST/JSON, session cookie, and SSE delivery updates
   |
   v
 NestJS API
@@ -41,11 +44,18 @@ NestJS API
 
 ### Web application: React and Vite
 
-The frontend is a React single-page application built and served by Vite. It
-provides separate user and administrator workflows, calls the NestJS REST API
-through the typed API client, and listens to the authenticated Server-Sent Events
-(SSE) stream for delivery-status updates. Vite provides fast development reloads
-and produces the static production assets; it is not the application server.
+The frontend is a React single-page application built with Vite. It provides
+separate user and administrator workflows, calls the NestJS REST API through the
+typed API client, and listens to the authenticated Server-Sent Events (SSE)
+stream for delivery-status updates. Vite provides fast development reloads and
+produces the static production assets; it is not the production application
+server.
+
+In development, Vite serves the frontend directly for fast local feedback. In
+the Docker Compose runtime, the multi-stage `Dockerfile.web` builds the Vite
+assets and the nginx runtime image serves them as static files with SPA fallback
+routing. nginx listens on container port 80 and Compose exposes it on host port
+5173.
 
 ### API: NestJS
 
