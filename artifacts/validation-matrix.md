@@ -32,3 +32,7 @@
 | Topic-selected demo delivery | Admin selects a seeded topic, submits demo event, matching user receives delivery processing | Docker Compose smoke test | Passed |
 | Scheduled external polling | Configured API is polled and arbitrary provider payloads are normalized | No selected provider contract | Deferred |
 | Delivery history metadata | Delivery list exposes and renders topic, channel, and latest status timestamp | API build, frontend build, Docker Compose delivery-history smoke test | Passed |
+| Delivery fan-out clarity | Separate deliveries from distinct matching alerts remain separate and expose alert identity | Admin delivery inspection and `alert_name` projection | Passed |
+| User alert removal | Authenticated users can remove their own alert and the dashboard removes it after successful deletion | User dashboard remove action, confirmation, `DELETE /alerts/:id` ownership path, frontend alert-service test | Passed |
+| Channel-specific recipient input | Email alerts show an email recipient field and Slack alerts show a Slack webhook URL field | Alert form channel selection and validation tests | Passed |
+| Notification modularity review | Provider seams, channel contracts, registration, configuration, and frontend coupling reviewed for future channels | `artifacts/reviews/notification-modularity.md`; backend Docker tests; frontend tests | Passed with medium findings |

@@ -24,6 +24,7 @@ export function App() {
   const [adminTopics, setAdminTopics] = useState<Topic[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [deletingAlertId, setDeletingAlertId] = useState<string>();
 
   const loadDashboard = async () => {
     const dashboard = await alertService.loadDashboard();
@@ -102,6 +103,21 @@ export function App() {
     }
   };
 
+  const deleteAlert = async (id: string) => {
+    const alert = alerts.find((candidate) => candidate.id === id);
+    if (!alert || !window.confirm(`Remove "${alert.name}"?`)) return;
+    setDeletingAlertId(id);
+    setError('');
+    try {
+      await alertService.delete(id);
+      setAlerts((current) => current.filter((candidate) => candidate.id !== id));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not remove alert');
+    } finally {
+      setDeletingAlertId(undefined);
+    }
+  };
+
   const refreshTopics = async () => {
     const availableTopics = await topicService.list();
     setTopics(availableTopics);
@@ -155,6 +171,7 @@ export function App() {
       {error && <p className="notice" role="status">{error}</p>}
       <Dashboard user={user} alerts={alerts} deliveries={deliveries} loading={loading}
         topics={topics} adminTopics={adminTopics} onCreateAlert={createAlert}
+        onDeleteAlert={deleteAlert} deletingAlertId={deletingAlertId}
         onSaveTopic={saveTopic} onDeleteTopic={deleteTopic} onDemoEvent={sendDemoEvent}
         onSignOut={signOut} />
     </>

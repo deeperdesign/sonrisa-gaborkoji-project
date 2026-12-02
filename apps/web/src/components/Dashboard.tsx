@@ -12,6 +12,8 @@ interface DashboardProps {
   deliveries: Delivery[];
   loading: boolean;
   onCreateAlert: (draft: AlertDraft) => Promise<void>;
+  onDeleteAlert: (id: string) => Promise<void>;
+  deletingAlertId?: string;
   topics: Topic[];
   adminTopics: Topic[];
   onSaveTopic: (id: string | undefined, draft: TopicDraft) => Promise<void>;
@@ -20,7 +22,7 @@ interface DashboardProps {
   onSignOut: () => void;
 }
 
-export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopics, onCreateAlert, onSaveTopic, onDeleteTopic, onDemoEvent, onSignOut }: DashboardProps) {
+export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopics, onCreateAlert, onDeleteAlert, deletingAlertId, onSaveTopic, onDeleteTopic, onDemoEvent, onSignOut }: DashboardProps) {
   return (
     <main className="shell">
       <header className="header">
@@ -30,7 +32,7 @@ export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopi
       <section className="grid">
         <AlertForm onSubmit={onCreateAlert} loading={loading} topics={topics} />
         <div>
-          <AlertList alerts={alerts} />
+          <AlertList alerts={alerts} onDelete={onDeleteAlert} deletingId={deletingAlertId} />
           {user.role === 'admin' && <TopicManager topics={adminTopics} loading={loading} onSave={onSaveTopic} onDelete={onDeleteTopic} onDemo={onDemoEvent} />}
         </div>
       </section>

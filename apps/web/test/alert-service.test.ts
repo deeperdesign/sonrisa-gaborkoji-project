@@ -46,4 +46,15 @@ describe('AlertService', () => {
     ]);
   });
 
+  it('deletes an alert through the authenticated API', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const service = new AlertService(new ApiClient('http://api.test', fetcher));
+
+    await service.delete('alert-1');
+
+    expect(fetcher).toHaveBeenCalledWith(
+      'http://api.test/alerts/alert-1',
+      expect.objectContaining({ method: 'DELETE' })
+    );
+  });
 });

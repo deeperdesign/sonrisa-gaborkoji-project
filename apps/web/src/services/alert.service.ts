@@ -20,6 +20,10 @@ export class AlertService {
     });
   }
 
+  delete(id: string): Promise<void> {
+    return this.api.request<void>(`/alerts/${id}`, { method: 'DELETE' });
+  }
+
   listDeliveries(): Promise<Delivery[]> {
     return this.api.request<Delivery[]>('/deliveries');
   }

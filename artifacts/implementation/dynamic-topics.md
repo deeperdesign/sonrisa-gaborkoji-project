@@ -12,7 +12,10 @@
 - Frontend topic dropdown for alert creation.
 - Frontend administrator topic/source management and demo-event controls.
 - Delivery history now shows topic, channel, status, and latest status timestamp.
+- Delivery history also shows the alert name so separate subscriptions to the same event are distinguishable.
 - Empty `204` API responses are supported by the frontend client.
+- Users can remove their own alerts from the dashboard; deletion remains ownership-protected by the API.
+- Alert creation uses an email recipient field for email and a Slack webhook URL field for Slack.
 
 ## Deliberate boundary
 
@@ -21,6 +24,6 @@ The current implementation stores and validates external source configuration bu
 ## Validation evidence
 
 - Backend: 10 suites, 36 tests passed in the Node 22 Docker environment.
-- Frontend: 6 files, 17 tests passed.
+- Frontend: 6 files, 18 tests passed.
 - Production API and web build passed.
 - Docker Compose smoke test passed for seeded topics, admin authorization, user alert creation, selected topic demo submission, and delivery processing.

@@ -46,7 +46,11 @@ export function AlertForm({ onSubmit, loading, topics }: AlertFormProps) {
         <option value="email">Email</option>
         <option value="slack">Slack</option>
       </select></label>
-      <label>Destination<input value={draft.destination} onChange={(event) => update('destination', event.target.value)} /></label>
+      {draft.providerType === 'email' ? (
+        <label>Email recipient<input type="email" value={draft.destination} onChange={(event) => update('destination', event.target.value)} required /></label>
+      ) : (
+        <label>Slack webhook URL<input type="url" value={draft.destination} onChange={(event) => update('destination', event.target.value)} required /></label>
+      )}
       {validationError && <p className="error" role="alert">{validationError}</p>}
       <button type="submit" disabled={loading}>{loading ? 'Creating…' : 'Create alert'}</button>
     </form>

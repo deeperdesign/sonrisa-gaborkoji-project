@@ -19,6 +19,7 @@ export interface Alert {
 
 export interface Delivery {
   id: string;
+  alert_name: string;
   topic_name: string;
   provider_type: ProviderType;
   channel: ProviderType;

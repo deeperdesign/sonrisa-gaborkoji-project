@@ -109,6 +109,14 @@
 - **Decision:** Permit hard deletion only for topics without referencing alerts. Return an actionable conflict for topics in use.
 - **Reason:** This preserves user alerts while keeping the demo project's topic lifecycle simple.
 
+## D-025 — Record notification extensibility review
+
+- **Status:** Review complete; WhatsApp deferred pending provider selection
+- **Decision:** Retain the current provider registry and common delivery pipeline for the MVP. Treat provider-specific channel validation, configuration, and frontend channel metadata as the required seams for a future WhatsApp implementation.
+- **Reason:** The queue, delivery persistence, idempotency, retry, and event-matching layers are already provider-agnostic. A premature WhatsApp integration would require unapproved transport, credential, opt-in, and message-template decisions.
+- **Findings:** `artifacts/reviews/notification-modularity.md`
+- **Reversal trigger:** Select a WhatsApp transport and approve its credential, destination, opt-in, template, timeout, retry, and live-integration policy.
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction
