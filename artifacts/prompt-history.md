@@ -19,8 +19,9 @@ This log starts with the repository setup and discovery request. Add every meani
   fixture investigations, security hardening, provider timeout work, duplicate-event
   handling, and reproducibility improvements.
 - **Outcome:** The complete verbatim prompt records are maintained sequentially in
-  `prompts/003-*.md` through the current prompt file. Current backend validation is
-  18 suites / 65 tests and frontend validation is 9 files / 39 tests.
+  `prompts/003-*.md` through `prompts/071-cycle-agent-team.md`. The 18-suite /
+  65-test figure in this historical entry predates the current 19-suite / 68-test
+  backend validation; current frontend validation is 9 files / 39 tests.
 - **Recent corrections:** Admin-owned legacy alerts no longer receive deliveries; queue
   submission fails fast during Redis outages; admin destinations are redacted; Slack
   destinations are host-restricted; provider calls are bounded; concurrent duplicate

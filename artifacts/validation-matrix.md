@@ -56,3 +56,8 @@
 | Structured criteria UI | User can submit keyword, location, severity, symbol, and percentage-change criteria as explicit conditions | `AlertForm`; `alert-form.test.ts`; backend validator/matching tests | Passed |
 | Deferred retention/retry policy | Runtime behavior is not claimed beyond current bounded queue/provider handling | Decision D-032; implementation limitations | Deferred |
 | Explicit EventSource adapter | Normalized event ingestion remains the MVP source boundary; no external poller is claimed | Decision D-032; dynamic topic documentation | Deferred |
+| Independent evidence review | Rechecked current source, claims, counts, Node 22 test image, web tests/type check, build, and polling boundary | `artifacts/reviews/independent-evidence-review-2026-12-02.md` | Conditional local/demo readiness; stale count and build-output permission findings recorded |
+| Current backend test count | Node 22 Docker test image, `docker compose --profile test run --rm --no-deps api-test npm test` | Command output on 2026-12-02 | Passed: 19 suites / 68 tests; includes 9 web files / 39 tests via root test command |
+| Host command behavior | Root test/build/lint commands under installed Node v26.7.0 | `scripts/check-node.cjs` output | Intentionally rejected; Node 22 is required |
+| Frontend build repeatability | `npm run build --workspace @world-alerts/web` after Docker-generated output exists | Vite `EACCES` on `apps/web/dist/assets`; directory is root-owned | Evidence gap; clean ignored output or isolate Docker output |
+| Documentation provenance | Compare prompt history and older review counts with current test output | Prompt history, QA/full-stack/backend reviews, current Docker run | Historical counts are stale or unlabeled; correction required |
