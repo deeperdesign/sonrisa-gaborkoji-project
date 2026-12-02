@@ -15,6 +15,14 @@ describe('validateAlertDraft', () => {
     expect(validateAlertDraft(draft)).toBeUndefined();
   });
 
+  it('accepts an alert with a non-keyword condition', () => {
+    expect(validateAlertDraft({
+      ...draft,
+      keyword: '',
+      conditions: { location: 'Alps' }
+    })).toBeUndefined();
+  });
+
   it.each([
     ['missing name', { ...draft, name: '' }, 'Alert name is required.'],
     ['missing topic', { ...draft, category: ' ' }, 'Select a topic.'],

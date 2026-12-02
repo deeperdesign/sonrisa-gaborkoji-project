@@ -50,18 +50,24 @@ export function AlertForm({ onSubmit, loading, topics, initialAlert, onCancel }:
     const next = { ...conditions };
     if (value.trim()) next[key] = key === 'minPercentageChange' ? Number(value) : key === 'minSeverity' ? Number(value) : value.trim();
     else delete next[key];
-    if (key === 'keywords') next.keywords = value.trim() ? [value.trim()] : [];
+    if (key === 'keywords') {
+      if (value.trim()) next.keywords = [value.trim()];
+      else delete next.keywords;
+    }
     update({ conditions: next, keyword: key === 'keywords' ? value : keywords });
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const error = validateAlertDraft({ ...draft, channels, conditions: { ...conditions, keywords: keywords ? [keywords.trim()] : [] } });
+    const nextConditions = { ...conditions };
+    if (keywords.trim()) nextConditions.keywords = [keywords.trim()];
+    else delete nextConditions.keywords;
+    const error = validateAlertDraft({ ...draft, channels, conditions: nextConditions });
     if (error) {
       setValidationError(error);
       return;
     }
-    await onSubmit({ ...draft, keyword: keywords, channels, conditions: { ...conditions, keywords: [keywords.trim()] } });
+    await onSubmit({ ...draft, keyword: keywords, channels, conditions: nextConditions });
   };
 
   return (

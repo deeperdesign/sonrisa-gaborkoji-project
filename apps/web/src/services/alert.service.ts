@@ -64,12 +64,12 @@ export class AlertService {
     return this.api.request<{ status: string; hidden: number }>('/deliveries/history', { method: 'DELETE' });
   }
 
-  async loadDashboard(): Promise<{
+  async loadDashboard(currentUser?: User): Promise<{
     user: User;
     alerts: Alert[];
     deliveries: Delivery[];
   }> {
-    const user = await this.api.request<User>('/me');
+    const user = currentUser ?? await this.api.request<User>('/me');
     const [alerts, deliveries] = await Promise.all([
       user.role === 'user' ? this.list() : Promise.resolve([]),
       this.listDeliveries()

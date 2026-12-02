@@ -44,13 +44,14 @@ export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopi
         <button onClick={onSignOut}>Sign out</button>
       </header>
       <section className="grid">
-        {user.role === 'user' && <AlertForm onSubmit={editingAlert ? (draft) => onUpdateAlert(editingAlert.id, draft) : onCreateAlert}
+        {user.role === 'user' && <AlertForm key={editingAlert?.id ?? 'new'} onSubmit={editingAlert ? (draft) => onUpdateAlert(editingAlert.id, draft) : onCreateAlert}
           loading={loading} topics={topics} initialAlert={editingAlert} onCancel={editingAlert ? onCancelEdit : undefined} />}
         <div>
           {user.role === 'user' && <AlertList alerts={alerts} onDelete={onDeleteAlert} onEdit={onEditAlert}
             onToggle={onToggleAlert} deletingId={deletingAlertId} togglingId={togglingAlertId} />}
           {user.role === 'admin' && <TopicManager topics={adminTopics} loading={loading} onSave={onSaveTopic} onDelete={onDeleteTopic} onDemo={onDemoEvent} />}
-          {user.role === 'admin' && <AdminInspection users={adminUsers} alerts={adminAlerts} events={adminEvents} matches={adminMatches} />}
+          {user.role === 'admin' && <AdminInspection users={adminUsers} alerts={adminAlerts} events={adminEvents} matches={adminMatches}
+            onToggleAlert={onToggleAlert} togglingAlertId={togglingAlertId} />}
         </div>
       </section>
       <DeliveryHistory deliveries={deliveries} onClear={onClearDeliveryHistory} clearing={clearingDeliveryHistory} />

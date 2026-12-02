@@ -74,6 +74,19 @@ describe('frontend components', () => {
     })));
   });
 
+  it('submits a non-keyword condition without an empty keyword', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<AlertForm onSubmit={onSubmit} loading={false} topics={[topic]} />);
+
+    fireEvent.change(screen.getByLabelText('Keyword'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: 'Alps' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create alert' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+      conditions: { location: 'Alps' }
+    })));
+  });
+
   it('preserves an existing topic API URL when editing', async () => {
     const configuredTopic: Topic = {
       ...topic,

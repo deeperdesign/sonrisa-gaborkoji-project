@@ -34,9 +34,10 @@ export function App() {
   const [togglingAlertId, setTogglingAlertId] = useState<string>();
 
   const loadDashboard = async () => {
-    const dashboard = await alertService.loadDashboard();
+    const currentUser = await authService.currentUser();
+    setUser(currentUser);
+    const dashboard = await alertService.loadDashboard(currentUser);
     const availableTopics = await topicService.list();
-    setUser(dashboard.user);
     setAlerts(dashboard.alerts);
     setDeliveries(dashboard.deliveries);
     setTopics(availableTopics);
@@ -149,6 +150,7 @@ export function App() {
     try {
       const updated = await alertService.setEnabled(alert.id, !alert.enabled);
       setAlerts((current) => current.map((candidate) => candidate.id === updated.id ? updated : candidate));
+      setAdminAlerts((current) => current.map((candidate) => candidate.id === updated.id ? updated : candidate));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not update alert status');
     } finally {

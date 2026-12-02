@@ -23,7 +23,7 @@ describe('TopicService', () => {
       slug: 'space-weather',
       description: undefined,
       apiUrl: 'https://example.test/events',
-      pollIntervalSeconds: '60',
+      pollIntervalSeconds: 60,
       credentialType: 'bearer',
       credentialValue: 'secret',
       active: true

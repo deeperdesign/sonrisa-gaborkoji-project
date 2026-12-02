@@ -41,17 +41,18 @@ export class TopicService {
     return this.api.request<void>(`/admin/topics/${id}`, { method: 'DELETE' });
   }
 
-  demo(id: string): Promise<{ eventId: string; duplicate: boolean; deliveries: number }> {
+  demo(id: string): Promise<{ eventId: string; duplicate: boolean; deliveries: number; queueFailures: number }> {
     return this.api.request(`/admin/topics/${id}/demo`, { method: 'POST' });
   }
 
   private toRequest(draft: TopicDraft): Record<string, unknown> {
+    const pollIntervalSeconds = draft.pollIntervalSeconds.trim();
     return {
       name: draft.name.trim(),
       slug: draft.slug.trim(),
       description: draft.description.trim() || undefined,
       apiUrl: draft.apiUrl.trim() || null,
-      pollIntervalSeconds: draft.pollIntervalSeconds.trim() || null,
+      pollIntervalSeconds: pollIntervalSeconds ? Number(pollIntervalSeconds) : null,
       credentialType: draft.credentialType || null,
       credentialValue: draft.credentialValue || undefined,
       active: draft.active
