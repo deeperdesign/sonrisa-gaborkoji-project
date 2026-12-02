@@ -1,0 +1,82 @@
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export function createDatabase(path: string): Database.Database {
+  mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma('foreign_keys = ON');
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('user', 'admin')),
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS alerts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id),
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      conditions_json TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      deleted_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS alert_channels (
+      id TEXT PRIMARY KEY,
+      alert_id TEXT NOT NULL REFERENCES alerts(id),
+      provider_type TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,
+      source_event_id TEXT NOT NULL UNIQUE,
+      category TEXT NOT NULL,
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      location TEXT,
+      severity INTEGER,
+      symbol TEXT,
+      percentage_change REAL,
+      occurred_at TEXT NOT NULL,
+      received_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS alert_matches (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL REFERENCES events(id),
+      alert_id TEXT NOT NULL REFERENCES alerts(id),
+      matched INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      UNIQUE(event_id, alert_id)
+    );
+    CREATE TABLE IF NOT EXISTS notification_deliveries (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL REFERENCES events(id),
+      alert_id TEXT NOT NULL REFERENCES alerts(id),
+      channel_id TEXT NOT NULL REFERENCES alert_channels(id),
+      provider_type TEXT NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('pending', 'succeeded', 'failed', 'retry_pending')),
+      idempotency_key TEXT NOT NULL UNIQUE,
+      external_message_id TEXT,
+      error_details TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS delivery_attempts (
+      id TEXT PRIMARY KEY,
+      delivery_id TEXT NOT NULL REFERENCES notification_deliveries(id),
+      attempt_number INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      error_details TEXT,
+      external_message_id TEXT,
+      attempted_at TEXT NOT NULL,
+      UNIQUE(delivery_id, attempt_number)
+    );
+  `);
+  return db;
+}

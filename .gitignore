@@ -1,0 +1,10 @@
+node_modules/
+dist/
+apps/*/dist/
+apps/api/data/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

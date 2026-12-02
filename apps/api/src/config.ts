@@ -1,0 +1,30 @@
+export const config = {
+  port: Number(process.env.API_PORT ?? 3000),
+  jwtSecret: process.env.JWT_SECRET ?? 'development-only-change-me',
+  databasePath: process.env.DATABASE_PATH ?? './data/alerts.sqlite',
+  redisUrl: process.env.REDIS_URL ?? 'redis://localhost:6379',
+  providerMode: process.env.PROVIDER_MODE ?? 'local',
+  emailFrom: process.env.EMAIL_FROM,
+  smtpHost: process.env.SMTP_HOST,
+  smtpPort: Number(process.env.SMTP_PORT ?? 587),
+  smtpUser: process.env.SMTP_USER,
+  smtpPassword: process.env.SMTP_PASSWORD,
+  slackWebhookUrl: process.env.SLACK_WEBHOOK_URL
+};
+
+export function validateProviderConfig(): void {
+  if (config.providerMode !== 'local' && config.providerMode !== 'live') {
+    throw new Error('PROVIDER_MODE must be either "local" or "live"');
+  }
+  if (config.providerMode === 'live') {
+    const emailConfigured = Boolean(
+      config.emailFrom && config.smtpHost && config.smtpUser && config.smtpPassword
+    );
+    const slackConfigured = Boolean(config.slackWebhookUrl);
+    if (!emailConfigured && !slackConfigured) {
+      throw new Error(
+        'Live provider mode requires email SMTP configuration and/or SLACK_WEBHOOK_URL'
+      );
+    }
+  }
+}
