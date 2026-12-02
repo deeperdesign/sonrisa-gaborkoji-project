@@ -13,6 +13,7 @@ import { EventProcessingService } from './events/event-processing.service';
 import { DatabaseService } from './infrastructure/database/database.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
 import { ProviderRegistry } from './notifications/provider-registry';
+import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { ProviderRegistry } from './notifications/provider-registry';
     AlertValidator,
     AlertService,
     ProviderRegistry,
+    DeliveryUpdatePublisher,
     NotificationDeliveryService,
     EventProcessingService,
     AuthGuard,

@@ -120,6 +120,20 @@
 - **Reason:** Cookie authentication requires an explicit cross-origin policy and basic CSRF resistance without adding a separate token mechanism to the MVP.
 - **Constraint:** A future `SameSite=None` deployment requires a dedicated CSRF-token design.
 
+## D-018 — Propose SSE delivery updates
+
+- **Status:** Proposed; awaiting user approval
+- **Decision:** Use authenticated SSE for delivery status notifications, backed by a transport-neutral in-process publisher. The frontend refreshes only delivery history; REST remains authoritative.
+- **Reason:** The requirement is one-way server-to-browser status delivery. SSE is smaller and more maintainable than WebSockets for this MVP while preserving a future adapter seam.
+- **Alternatives rejected:** Polling-only is simpler but less live and less efficient; WebSockets add bidirectional infrastructure not justified by the current scope.
+- **Validation needed:** User isolation, persistence-before-publish, reconnect/cleanup, logout, fallback polling, and no full-page refresh.
+
+## D-019 — Approve live delivery update design
+
+- **Status:** Confirmed by user
+- **Decision:** Approve SSE as the MVP transport, keep REST delivery history authoritative, use an in-process publisher for the single API instance, and use bounded polling fallback when SSE is unavailable.
+- **Reason:** This satisfies live delivery updates with the smallest maintainable architecture and preserves a future WebSocket adapter seam.
+
 ## D-009 — Use bounded operational administration
 
 - **Status:** Confirmed by user direction

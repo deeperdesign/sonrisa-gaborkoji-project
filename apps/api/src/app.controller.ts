@@ -10,6 +10,7 @@ import {
   Post,
   Req,
   Res,
+  Sse,
   UseGuards
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -20,6 +21,7 @@ import { AuthService } from './auth/auth.service';
 import { AuthGuard, AuthenticatedRequest } from './auth.guard';
 import { EventProcessingService } from './events/event-processing.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
+import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 import { NormalizedEvent } from './types';
 
 @Controller()
@@ -30,6 +32,7 @@ export class AppController {
     private readonly alertsService: AlertService,
     private readonly events: EventProcessingService,
     private readonly deliveryService: NotificationDeliveryService,
+    private readonly deliveryUpdates: DeliveryUpdatePublisher,
     private readonly jwt: JwtService
   ) {}
 
@@ -108,6 +111,12 @@ export class AppController {
   @Get('/deliveries')
   deliveries(@Req() req: AuthenticatedRequest) {
     return this.deliveryService.list(req.user);
+  }
+
+  @UseGuards(AuthGuard)
+  @Sse('/events/deliveries')
+  deliveryEvents(@Req() req: AuthenticatedRequest) {
+    return this.deliveryUpdates.subscribe(req.user);
   }
 
   @UseGuards(AuthGuard)

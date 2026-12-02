@@ -4,9 +4,13 @@ import { Dashboard } from './components/Dashboard';
 import { LoginForm } from './components/LoginForm';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
+import { DeliveryUpdateService } from './services/delivery-update.service';
 import { AlertDraft, Alert, Delivery, User } from './types';
 
 const api = new ApiClient(import.meta.env.VITE_API_URL ?? 'http://localhost:3000');
+const deliveryUpdates = new DeliveryUpdateService(
+  `${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/events/deliveries`
+);
 
 export function App() {
   const authService = useMemo(() => new AuthService(api), []);
@@ -33,6 +37,36 @@ export function App() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let fallbackTimer: number | undefined;
+    const refreshDeliveries = () => {
+      alertService.listDeliveries()
+        .then(setDeliveries)
+        .catch((reason) => setError(reason instanceof Error ? reason.message : 'Could not refresh deliveries'));
+    };
+    const startFallback = () => {
+      if (fallbackTimer === undefined) {
+        fallbackTimer = window.setInterval(refreshDeliveries, 10000);
+      }
+    };
+    const stopFallback = () => {
+      if (fallbackTimer !== undefined) {
+        window.clearInterval(fallbackTimer);
+        fallbackTimer = undefined;
+      }
+    };
+    const unsubscribe = deliveryUpdates.subscribe({
+      onUpdate: refreshDeliveries,
+      onOpen: stopFallback,
+      onError: startFallback
+    });
+    return () => {
+      unsubscribe();
+      stopFallback();
+    };
+  }, [user, alertService]);
 
   const login = async (email: string, password: string) => {
     setLoading(true);
@@ -66,8 +100,8 @@ export function App() {
     setError('');
     try {
       await alertService.submitDemoEvent();
-      setError('Demo event submitted. Refresh deliveries shortly.');
-      await loadDashboard();
+      setError('Demo event submitted. Delivery history will update automatically.');
+      await alertService.listDeliveries().then(setDeliveries);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not submit event');
     } finally {

@@ -50,3 +50,12 @@ With `docker compose up -d --build`:
 - Refactored Compose smoke test passed for authentication, alert creation, matching delivery, duplicate event handling, and non-admin event rejection.
 - Frontend browser-fetch regression fixed; frontend unit suite passes 9 tests and Compose serves the updated web bundle with HTTP 200.
 - Cookie authentication validation passed: login returned no JWT in the body and set an HttpOnly two-hour cookie; `/me` restored the session; logout cleared it; post-logout `/me` returned 401; mismatched Origin returned 403.
+
+## Live delivery update validation
+
+- API and web production builds passed after adding authenticated SSE delivery updates.
+- Backend tests passed: 6 suites and 24 tests, including user filtering, administrator visibility, payload safety, and subscription cleanup.
+- Frontend tests passed: 5 files and 13 tests, including credentialed subscription, event parsing, malformed-event handling, and cleanup.
+- The frontend refreshes only delivery history after `delivery.updated`; it does not reload the dashboard or alert list.
+- A bounded 10-second REST polling fallback is started when the SSE stream reports an error and is stopped when the stream reconnects or the component unmounts.
+- Docker Compose multi-session smoke test passed: a user SSE stream received `delivery.updated` after an authenticated administrator submitted a matching event.

@@ -35,6 +35,15 @@ export interface DeliveryMessage {
   alertId: string;
 }
 
+export interface DeliveryUpdate {
+  deliveryId: string;
+  alertId: string;
+  userId: string;
+  status: 'pending' | 'succeeded' | 'failed' | 'retry_pending';
+  providerType: ProviderType;
+  updatedAt: string;
+}
+
 export interface DeliveryResult {
   status: 'succeeded' | 'failed' | 'retry_pending';
   provider: ProviderType;

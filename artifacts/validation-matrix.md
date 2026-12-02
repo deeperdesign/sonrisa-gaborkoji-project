@@ -18,3 +18,7 @@
 | Cookie authentication | Login sets protected cookie; `/me` restores session; logout clears it | Docker Compose cookie-jar smoke test | Passed |
 | Origin protection | Mismatched state-changing origin rejected | Docker Compose cookie-jar smoke test | Passed; HTTP 403 |
 | Invalid cookie handling | Malformed cookie does not cause a server error | `auth-cookie.spec.ts` | Passed |
+| Live update publisher | User isolation, admin visibility, internal user id removal, subscription cleanup | `npm test --workspace @world-alerts/api` / `delivery-update.publisher.spec.ts` | Passed |
+| Live update client | Credentialed SSE subscription, event parsing, malformed-event handling, cleanup | `npm test --workspace @world-alerts/web` / `delivery-update-service.test.ts` | Passed |
+| Live update compilation | API and web production builds | `npm run build` | Passed |
+| Live update end-to-end | Authenticated user SSE received `delivery.updated` after admin submitted matching event | Docker Compose multi-session curl smoke test | Passed |

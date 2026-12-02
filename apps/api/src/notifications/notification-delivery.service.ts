@@ -4,8 +4,9 @@ import { randomUUID } from 'node:crypto';
 import IORedis from 'ioredis';
 import { config } from '../config';
 import { DatabaseService } from '../infrastructure/database/database.service';
-import { AuthUser, DeliveryMessage, ProviderType } from '../types';
+import { AuthUser, DeliveryMessage, DeliveryUpdate, ProviderType } from '../types';
 import { ProviderRegistry } from './provider-registry';
+import { DeliveryUpdatePublisher } from './delivery-update.publisher';
 
 interface DeliveryJob {
   deliveryId: string;
@@ -19,7 +20,8 @@ export class NotificationDeliveryService implements OnModuleDestroy {
 
   constructor(
     private readonly database: DatabaseService,
-    private readonly providers: ProviderRegistry
+    private readonly providers: ProviderRegistry,
+    private readonly updates: DeliveryUpdatePublisher
   ) {
     this.redis = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
     this.queue = new Queue<DeliveryJob>('notification-delivery', { connection: this.redis });
@@ -52,11 +54,23 @@ export class NotificationDeliveryService implements OnModuleDestroy {
       'INSERT OR IGNORE INTO notification_deliveries (id,event_id,alert_id,channel_id,provider_type,status,idempotency_key,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)'
     ).run(deliveryId, eventId, alertId, channelId, providerType, 'pending', idempotencyKey, createdAt, createdAt);
     if (result.changes !== 1) return false;
+    const alert = this.database.connection.prepare(
+      'SELECT user_id FROM alerts WHERE id = ?'
+    ).get(alertId) as { user_id: string } | undefined;
+    if (!alert) throw new Error(`Alert not found: ${alertId}`);
     await this.queue.add('deliver', { deliveryId }, {
       jobId: idempotencyKey,
       attempts: 3,
       backoff: { type: 'exponential', delay: 1000 },
       removeOnComplete: true
+    });
+    this.publishUpdate({
+      deliveryId,
+      alertId,
+      userId: alert.user_id,
+      status: 'pending',
+      providerType,
+      updatedAt: createdAt
     });
     return true;
   }
@@ -86,9 +100,21 @@ export class NotificationDeliveryService implements OnModuleDestroy {
     this.database.connection.prepare(
       'UPDATE notification_deliveries SET status = ?, external_message_id = ?, error_details = ?, updated_at = ? WHERE id = ?'
     ).run(result.status, result.externalMessageId ?? null, result.errorDetails ?? null, now, deliveryId);
+    this.publishUpdate({
+      deliveryId,
+      alertId: String(delivery.alert_id),
+      userId: String(alert.user_id),
+      status: result.status,
+      providerType: result.provider,
+      updatedAt: now
+    });
     if (result.status === 'failed' && result.transient && attempt.count + 1 < 3) {
       throw new Error(result.errorDetails ?? 'Transient provider failure');
     }
+  }
+
+  private publishUpdate(update: DeliveryUpdate): void {
+    this.updates.publish(update);
   }
 
   async onModuleDestroy(): Promise<void> {
