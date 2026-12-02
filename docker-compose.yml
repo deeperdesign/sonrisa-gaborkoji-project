@@ -29,6 +29,19 @@ services:
       - api-data:/app/data
     depends_on:
       - redis
+  api-test:
+    profiles:
+      - test
+    build:
+      context: .
+      dockerfile: Dockerfile.api.test
+    environment:
+      DATABASE_PATH: /tmp/alerts.sqlite
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: test-secret
+      PROVIDER_MODE: local
+    depends_on:
+      - redis
   web:
     build:
       context: .

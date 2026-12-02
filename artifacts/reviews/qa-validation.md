@@ -12,7 +12,7 @@ polling are not claimed.
 | Area | Evidence | Result |
 |---|---|---|
 | Backend Node requirement | `docker build -f Dockerfile.api -t qa-world-alerts-api .`; Node 22 image | Passed |
-| Backend tests and coverage | Mounted `apps/api/test` and `tsconfig.test.json` into the Node 22 image; `npm test --workspace @world-alerts/api -- --coverage` | 14 suites / 54 tests passed; 79.62% statements, 62.70% branches |
+| Backend tests and coverage | `docker compose --profile test run --rm api-test`; `npm test --workspace @world-alerts/api -- --coverage` | 15 suites / 58 tests passed; 85.55% statements, 66.55% branches |
 | Frontend tests | `npm run test --workspace @world-alerts/web -- --coverage` | 9 files / 37 tests passed; 76.60% statements |
 | Frontend build/type check | `npm run build --workspace @world-alerts/web`; `npm run lint --workspace @world-alerts/web` | Passed |
 | Container builds/config | `docker compose config --quiet`; `docker compose build api web` | Passed |
@@ -28,34 +28,21 @@ polling are not claimed.
 
 ## Findings and residual risk
 
-### QA-01 — Medium — queue worker failure/retry behavior lacks independent regression coverage
+### QA-01 — Resolved — queue worker failure/retry behavior lacked independent regression coverage
 
 - **Requirement/assumption:** Provider failures, retry attempts, pending delivery recovery,
   and durable delivery status must remain observable and recoverable.
-- **Evidence:** The backend coverage run passed, but `notification-delivery.service.ts`
-  reported only 19.64% statements and 0% branch coverage. Existing tests verify the
-  pending-row design and provider adapters, but do not execute the worker's provider
-  failure, retry-attempt, lookup-failure, or persistence-before-publish paths end to end.
-- **Impact:** A regression in the operationally sensitive queue path could pass the suite
-  while losing or misreporting deliveries. The implementation documents startup and
-  duplicate-event recovery, but this pass did not prove those paths under a failing queue
-  or provider.
-- **Status:** Risk / missing evidence, not a reproduced production failure.
-- **Suggested correction:** Add deterministic worker tests with a fake queue and provider
-  covering success, permanent failure, retry attempt numbering, missing rows, and
-  requeue after `queue.add()` failure.
+- **Correction:** Added deterministic `NotificationDeliveryService` tests covering successful
+  provider persistence and publishing, transient retry attempt numbering, missing delivery
+  rows, and recovery after queue submission failure. The service coverage increased to
+  76.78% statements and 76.19% branches.
 
-### QA-02 — Low — production API image does not contain test sources
+### QA-02 — Resolved — production API image does not contain test sources
 
-- **Reproduction:** `docker run --rm qa-world-alerts-api npm test --workspace @world-alerts/api`
-  fails because `/app/apps/api/test` is absent. Mounting the repository test directory and
-  `tsconfig.test.json` makes the documented Node 22 test command pass.
-- **Impact:** The runtime image is not self-testable and the ad-hoc validation command
-  requires test-source mounts. This does not affect the production runtime.
-- **Status:** Tooling/documentation limitation; existing verification command includes the
-  required mounts.
-- **Suggested correction:** Keep production images lean, but provide a dedicated test
-  Docker target or a documented `docker compose` test service.
+- **Correction:** Added `Dockerfile.api.test` and the Compose `test` profile with an
+  `api-test` service containing source, test, and test configuration. The production API
+  image remains lean, while `docker compose --profile test run --rm api-test` is fully
+  self-contained.
 
 ## Quality review
 
@@ -72,6 +59,8 @@ polling are not claimed.
 
 ## Handoff decision
 
-**Passed with medium operational test-coverage risk and low test-image ergonomics risk.**
+**Passed after correction.** Queue-worker regression evidence and reproducible test-image
+execution are now in place. Real email/Slack delivery, arbitrary source polling, and
+production readiness remain unclaimed.
 Do not represent this result as proof of real email/Slack delivery, arbitrary source
 polling, or production readiness.

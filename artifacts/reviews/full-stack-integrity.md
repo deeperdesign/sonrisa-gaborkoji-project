@@ -8,7 +8,7 @@ Validated the current frontend/backend integration against authentication, role 
 
 | Area | Command or interaction | Result |
 |---|---|---|
-| Backend tests | Node 22 Docker test image, `npm test --workspace @world-alerts/api -- --runInBand` | 14 suites, 54 tests passed |
+| Backend tests | Node 22 Docker test image, `docker compose --profile test run --rm api-test` | 15 suites, 58 tests passed |
 | Frontend tests | `npm test --workspace @world-alerts/web -- --coverage` | 9 files, 37 tests passed |
 | Frontend coverage | Vitest V8 coverage | 76.60% statements, 84.96% branches, 60.24% functions, 76.60% lines |
 | API build | Node 22 Docker build | Passed |

@@ -16,14 +16,11 @@
 Command:
 
 ```bash
-docker compose build api
-docker run --rm \
-  -v "$PWD/apps/api/test":/app/apps/api/test:ro \
-  -v "$PWD/apps/api/tsconfig.test.json":/app/apps/api/tsconfig.test.json:ro \
-  sonrisa-gaborkoji-project-api npm test --workspace @world-alerts/api
+docker compose --profile test build api-test
+docker compose --profile test run --rm api-test
 ```
 
-The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests.
+The current backend unit suite passed 15 suites and 58 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests.
 - Independent coverage measured 79.62% backend statements / 62.70% branches and 76.60% frontend statements.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
@@ -45,8 +42,8 @@ With `docker compose up -d --build`:
 
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
 - Full HTTP integration coverage and real provider integration remain future work.
-- The production API image omits test sources; QA mounts the test directory and test
-  tsconfig explicitly. A dedicated test image/service would improve reproducibility.
+- The production API image remains lean; the `api-test` Compose profile provides a
+  dedicated image containing test sources and test configuration.
 - Host Node.js 26 cannot install the current `better-sqlite3` dependency: no compatible prebuilt binary is available and the fallback native build fails against Node 26 V8 APIs. The repository now enforces Node.js 22 through `.nvmrc`, npm `engine-strict`, and preflight scripts; Docker Node 22 remains the reproducible validation environment.
 
 ## Backend refactor validation
@@ -77,12 +74,13 @@ With `docker compose up -d --build`:
 ## Backend quality review
 
 - Review artifact: `artifacts/reviews/backend-quality.md`.
-- Coverage command reported 78.88% statements, 62.09% branches, 81.81% functions, and 82.13% lines.
+- Coverage command reported 85.55% statements, 66.55% branches, 89.77% functions, and 89.54% lines.
 - Provider adapter tests now cover local results and representative live success/failure mapping.
 - Runtime normalized-event validation is covered by focused malformed-input tests.
 - Pending delivery rows are requeued on startup and duplicate-event reconciliation with deterministic BullMQ job IDs.
 - Delivery-history persistence is isolated in `DeliveryHistoryService`.
-- Deeper worker retry and full HTTP controller tests remain documented follow-up work.
+- Queue worker/provider tests cover success, transient retries, attempt persistence, missing rows, and queue failure recovery.
+- A dedicated `api-test` Compose profile runs backend tests without mounting sources into the production API image.
 
 ## Frontend quality review
 

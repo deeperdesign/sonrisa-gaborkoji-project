@@ -8,7 +8,7 @@ Reviewed the complete `apps/api/src` backend against the approved modular-monoli
 
 The backend has useful module boundaries and is maintainable for the MVP. `AlertService`, `EventProcessingService`, `NotificationDeliveryService`, `ProviderRegistry`, provider adapters, authentication, topics, and persistence are separated enough to support focused changes. Core alert, matching, authorization, and provider-registry tests are strong.
 
-It is not production-ready yet. The largest risks are failure recovery around event-to-queue orchestration, weak API DTO validation for normalized events, and low coverage around queue processing and provider failure/retry behavior.
+It is not production-ready yet. Remaining risks include incomplete HTTP controller contract coverage, live-provider verification, and operational policies outside the MVP.
 
 ## Confirmed findings
 
@@ -36,13 +36,12 @@ It is not production-ready yet. The largest risks are failure recovery around ev
 - **Expectation:** OOP/SOLID boundaries should keep orchestration, history queries, queue lifecycle, provider execution, attempt persistence, and SSE publishing cohesive.
 - **Correction:** `DeliveryHistoryService` now owns viewer-scoped list and clear operations. `NotificationDeliveryService` is limited to queue lifecycle, delivery creation/recovery, provider execution, attempts, and update publication. Additional queue-worker extraction remains a future refinement.
 
-### Medium — Provider failure/retry behavior remains under-tested
+### Resolved — Provider failure/retry behavior has focused coverage
 
 - **Location:** `apps/api/src/notifications/notification-delivery.service.ts`, provider adapters
 - **Expectation:** Retry, timeout, permanent failure, attempt numbering, and persistence-before-publish behavior require regression coverage.
-- **Evidence:** Provider adapters cover local results and basic live success/failure mapping. `NotificationDeliveryService` still needs focused tests for queue failure, worker processing, retry attempt state, and provider lookup failure.
-- **Impact:** The most operationally sensitive code can regress while the overall suite remains green.
-- **Status:** Deferred beyond the current hardening pass; the durable pending-row recovery path is implemented and documented.
+- **Evidence:** `notification-delivery.service.spec.ts` covers successful processing, transient retry attempt numbering, missing delivery rows, safe update publication, and queue submission failure followed by pending requeue. Provider adapters continue to cover local and representative live outcomes.
+- **Status:** Resolved for the MVP test boundary. Live Redis outages and real provider integrations remain environment-dependent.
 
 ### Medium — API layer uses untyped records and string-based exception classification
 
@@ -83,10 +82,10 @@ docker run --rm \
 
 Observed:
 
-- 14 suites, 54 tests passed.
-- 78.88% statements, 62.09% branches, 81.81% functions, 82.13% lines.
+- 15 suites, 58 tests passed.
+- 85.55% statements, 66.55% branches, 89.77% functions, 89.54% lines.
 - Provider adapter coverage improved to 91.66% statements.
-- `NotificationDeliveryService` remains 40.98% statements.
+- `NotificationDeliveryService` is now covered at 76.78% statements and 76.19% branches after deterministic worker-path tests.
 
 Frontend validation also passed with 9 files and 37 tests. API and web production builds passed.
 

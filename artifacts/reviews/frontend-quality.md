@@ -41,7 +41,7 @@ Reviewed the React/Vite frontend against the approved user/admin workflows, data
 
 - Frontend tests: 7 files, 30 tests passed.
 - Frontend TypeScript/Vite production build passed.
-- Backend tests after the topic contract correction: 14 suites, 54 tests passed.
+- Backend tests after the topic contract correction: 15 suites, 58 tests passed.
 - `git diff --check` passed.
 
 ## Review decision
