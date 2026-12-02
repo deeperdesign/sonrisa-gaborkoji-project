@@ -15,13 +15,16 @@
 Command:
 
 ```bash
-docker run --rm -v "$PWD":/workspace -w /workspace world-alerts-api \
-  sh -c 'ln -s /app/node_modules node_modules && npm test'
+docker compose build api
+docker run --rm \
+  -v "$PWD/apps/api/test":/app/apps/api/test:ro \
+  -v "$PWD/apps/api/tsconfig.test.json":/app/apps/api/tsconfig.test.json:ro \
+  sonrisa-gaborkoji-project-api npm test --workspace @world-alerts/api
 ```
 
-Result: 1 suite passed, 3 tests passed.
+The current backend unit suite passed 9 suites and 32 tests in the Node 22 Docker environment. The frontend unit suite passed 5 files and 15 tests.
 
-The test suite covers structured AND matching, failed criteria, and case-insensitive keywords.
+Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
 
 ## Compose smoke test
 
@@ -39,7 +42,7 @@ With `docker compose up -d --build`:
 ## Known validation limits
 
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
-- Only the focused matching test suite exists; broader API integration coverage remains future work.
+- Full HTTP integration coverage and real provider integration remain future work.
 - Host Node.js 26 cannot install the current `better-sqlite3` dependency reliably; the reproducible validation environment is Node.js 22 in Docker.
 
 ## Backend refactor validation
@@ -59,3 +62,10 @@ With `docker compose up -d --build`:
 - The frontend refreshes only delivery history after `delivery.updated`; it does not reload the dashboard or alert list.
 - A bounded 10-second REST polling fallback is started when the SSE stream reports an error and is stopped when the stream reconnects or the component unmounts.
 - Docker Compose multi-session smoke test passed: a user SSE stream received `delivery.updated` after an authenticated administrator submitted a matching event.
+
+## Coverage review
+
+- Added backend tests for alert CRUD lifecycle, ownership isolation, soft-delete redaction, event processing, duplicate event idempotency, admin authorization, and authentication seeding.
+- Added frontend tests for dashboard aggregation and the admin demo-event request contract.
+- The new alert lifecycle tests exposed and verified a fix for invalid SQLite quoting in destination redaction.
+- Coverage remains unit-focused; no coverage percentage is claimed because the repository does not currently configure a coverage threshold or reporting workflow.

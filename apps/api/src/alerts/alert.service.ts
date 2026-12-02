@@ -80,8 +80,8 @@ export class AlertService {
         'UPDATE alerts SET deleted_at = ?, enabled = 0, updated_at = ? WHERE id = ?'
       ).run(now, now, id);
       this.database.connection.prepare(
-        'UPDATE alert_channels SET destination = "[redacted]" WHERE alert_id = ?'
-      ).run(id);
+        'UPDATE alert_channels SET destination = ? WHERE alert_id = ?'
+      ).run('[redacted]', id);
     })();
     return true;
   }
