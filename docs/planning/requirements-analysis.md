@@ -73,7 +73,7 @@ Questions are prioritized by their ability to cause rework.
 | P0 | What constitutes an “important” event? | Determines the rule model, UI, event schema, and matching tests. | Let users match explicit normalized fields: category plus optional keywords, geography, severity, or numeric threshold. Do not infer importance with an opaque score. |
 | P0 | Where does event data come from? | Determines ingestion protocol, credentials, scheduling, reliability, and operations. | Use deterministic fixtures/manual ingestion behind an `EventSource` boundary for MVP. |
 | P0 | How are events detected and evaluated? | Determines whether matching is synchronous, scheduled, or stream-based. | Accept a normalized event, evaluate enabled alerts immediately, and persist the decision. |
-| P0 | What authentication and authorization model is appropriate? | Affects every user/admin endpoint and data isolation. | Use a simple explicit user identity suitable for local demonstration, with server-side user/admin authorization; approve before implementation. |
+| P0 | What authentication and authorization model is appropriate? | Affects every user/admin endpoint and data isolation. | **Resolved:** JWT authentication with server-side `user`/`admin` role and ownership checks. |
 | P0 | What administrative capabilities are required? | Read-only monitoring and destructive management have different risks. | Start with inspectable users, alerts, events, and deliveries plus safe alert enable/disable; defer destructive/global actions. |
 | P1 | Can users create multiple alerts? | Affects schema, navigation, lifecycle, and tests. | Yes, multiple alerts per user. |
 | P1 | How should duplicate notifications be prevented? | Affects idempotency keys, persistence, and provider calls. | Use `(event_id, alert_id, channel)` uniqueness for delivery work. |
@@ -103,7 +103,7 @@ Questions are prioritized by their ability to cause rework.
 
 ### Authorization model proposal
 
-Use explicit role checks plus resource ownership checks. Administrator access is a separate capability, not a bypass of all data-handling safeguards. This model is **proposed and requires approval**.
+Use explicit role checks plus resource ownership checks. Administrator access is a separate capability, not a bypass of all data-handling safeguards. This model is **confirmed for the MVP**.
 
 ## F. User stories and acceptance criteria
 

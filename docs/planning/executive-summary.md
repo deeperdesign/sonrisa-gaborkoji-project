@@ -1,6 +1,6 @@
 # Discovery Executive Summary
 
-**Status:** Discovery decisions approved; awaiting explicit authorization to begin implementation.
+**Status:** Discovery decisions approved; implementation authorized.
 
 ## 1. Understanding of the product
 
@@ -58,7 +58,7 @@ Use a modular monolith with explicit boundaries for identity, alert management, 
 - Decide whether live email/Slack integrations are required or simulated providers are acceptable.
 - Decide retry, retention, and deletion semantics.
 
-All eight user-gated product and operational decisions are confirmed. The modular-monolith ADR remains a proposed architecture recommendation rather than an independently approved decision. Implementation still requires a separate explicit go-ahead.
+All eight user-gated product and operational decisions, plus the modular-monolith architecture recommendation, are confirmed. Implementation is authorized.
 
 ## 7. Recommended next steps
 

@@ -79,6 +79,13 @@
 - **Reason:** This provides reliable, inspectable behavior without unbounded external calls or destruction of useful evidence.
 - **Constraint:** Exactly-once external delivery is not claimed.
 
+## D-012 — Authorize MVP implementation
+
+- **Status:** Confirmed by user direction
+- **Decision:** Begin implementation using the approved TypeScript/NestJS/React/Vite/SQLite/Docker Compose/Redis modular-monolith direction and approved MVP policies.
+- **Reason:** The discovery gates are resolved and the user explicitly authorized proceeding after the open-question audit.
+- **Constraint:** Non-blocking implementation details must remain documented and must not silently expand scope.
+
 ## D-009 — Use bounded operational administration
 
 - **Status:** Confirmed by user direction

@@ -1,6 +1,6 @@
 # Architecture Proposal
 
-**Status:** Technology direction approved; modular-monolith architecture remains a proposed recommendation pending explicit implementation authorization.
+**Status:** Approved implementation direction; non-blocking implementation details will be documented as they are chosen.
 
 ## Architectural goals
 
@@ -214,6 +214,6 @@ The frontend must not be the only authorization boundary; the backend must enfor
 - Modular queued providers with local deterministic mode by default and optional live integrations.
 - Three-attempt transient-only retry policy, durable idempotency, configurable 30-day retention default, and soft-delete alert semantics.
 
-## Remaining implementation gate
+## Implementation authorization
 
-The technology stack, database, authentication, event-source strategy, alert semantics, administration, provider depth, and retry/deletion policies have been approved. The project still requires an explicit instruction to begin implementation.
+The technology stack, modular-monolith architecture, database, authentication, event-source strategy, alert semantics, administration, provider depth, and retry/deletion policies have been approved. Implementation is authorized.
