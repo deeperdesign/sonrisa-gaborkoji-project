@@ -28,6 +28,13 @@ import { NormalizedEvent } from './types';
 import { TopicInUseError, TopicService } from './topics/topic.service';
 import { isValidEmail } from './input-validation';
 
+function objectBody(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpException('Request body must be an object', HttpStatus.BAD_REQUEST);
+  }
+  return value as Record<string, unknown>;
+}
+
 @Controller()
 export class AppController {
   constructor(
@@ -48,7 +55,8 @@ export class AppController {
   }
 
   @Post('/auth/login')
-  login(@Body() body: { email?: string; password?: string }, @Res({ passthrough: true }) response: Response) {
+  login(@Body() rawBody: unknown, @Res({ passthrough: true }) response: Response) {
+    const body = objectBody(rawBody) as { email?: string; password?: string };
     if (typeof body.email !== 'string' || !isValidEmail(body.email.trim()) ||
         typeof body.password !== 'string' || !body.password.trim()) {
       throw new HttpException('Enter a valid email and password', HttpStatus.BAD_REQUEST);
@@ -87,9 +95,9 @@ export class AppController {
 
   @UseGuards(AuthGuard)
   @Post('/alerts')
-  createAlert(@Req() req: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
+  createAlert(@Req() req: AuthenticatedRequest, @Body() rawBody: unknown) {
     try {
-      return this.alertsService.create(req.user, body);
+      return this.alertsService.create(req.user, objectBody(rawBody));
     } catch (error) {
       if (error instanceof AlertAuthorizationError) {
         throw new HttpException(error.message, HttpStatus.FORBIDDEN);
@@ -108,9 +116,9 @@ export class AppController {
 
   @UseGuards(AuthGuard)
   @Patch('/alerts/:id')
-  updateAlert(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: Record<string, unknown>) {
+  updateAlert(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() rawBody: unknown) {
     try {
-      const alert = this.alertsService.update(id, req.user, body);
+      const alert = this.alertsService.update(id, req.user, objectBody(rawBody));
       if (!alert) throw new HttpException('Alert not found', HttpStatus.NOT_FOUND);
       return alert;
     } catch (error) {
@@ -178,9 +186,9 @@ export class AppController {
 
     @UseGuards(AuthGuard)
     @Post('/admin/topics')
-    createTopic(@Req() req: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
+    createTopic(@Req() req: AuthenticatedRequest, @Body() rawBody: unknown) {
       try {
-        return this.topics.create(req.user, body);
+        return this.topics.create(req.user, objectBody(rawBody));
       } catch (error) {
         throw this.topicError(error);
     }
@@ -188,9 +196,9 @@ export class AppController {
 
     @UseGuards(AuthGuard)
     @Patch('/admin/topics/:id')
-    updateTopic(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: Record<string, unknown>) {
+    updateTopic(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() rawBody: unknown) {
       try {
-        return this.topics.update(req.user, id, body);
+        return this.topics.update(req.user, id, objectBody(rawBody));
       } catch (error) {
         throw this.topicError(error);
     }

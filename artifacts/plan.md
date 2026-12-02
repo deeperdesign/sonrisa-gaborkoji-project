@@ -4,9 +4,12 @@
 
 Transform the vague alerting brief into a small, working, demonstrable alert-management application while making assumptions, decisions, rejected AI output, and validation evidence visible.
 
-## Current phase: discovery — dynamic topics and configurable event sources
+## Current phase: validation and hardening
 
-No application implementation begins until the product boundary, domain vocabulary, acceptance criteria, and first vertical slice are approved in the artifacts below.
+The discovery, architecture, implementation, and independent QA milestones are complete.
+Current work reconciles evidence and hardens the local/demo MVP. Live provider integration,
+external polling, and broader administration remain explicitly unverified, deferred, or
+awaiting product-scope decisions.
 
 ## Milestones
 
@@ -65,6 +68,14 @@ No application implementation begins until the product boundary, domain vocabula
 - External source configuration is secret-safe and has explicit failure behavior.
 - The selected polling scope, normalized provider contract, and interval policy are documented.
 - No live provider capability is claimed without an executable integration test.
+
+### Milestone status
+
+- Framing and architecture: complete.
+- MVP implementation: complete.
+- Independent validation and QA correction: complete.
+- Reliability/security hardening: in progress.
+- Scope decisions for expanded administration and alert lifecycle: pending approval.
 
 ## Proposed first vertical slice
 

@@ -99,7 +99,7 @@ describe('NotificationDeliveryService worker paths', () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation();
     queue.add.mockRejectedValueOnce(new Error('Redis unavailable'));
 
-    await expect(service.enqueue('event-1', 'alert-1', 'channel-1', 'email', now)).resolves.toBe(true);
+    await expect(service.enqueue('event-1', 'alert-1', 'channel-1', 'email', now)).resolves.toBe(false);
     expect(database.connection.prepare('SELECT status FROM notification_deliveries')
       .all()).toEqual([{ status: 'pending' }]);
     expect(errorSpy).toHaveBeenCalledWith(

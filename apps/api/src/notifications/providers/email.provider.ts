@@ -22,6 +22,9 @@ export class EmailProvider implements NotificationProvider {
         host: config.smtpHost,
         port: config.smtpPort,
         secure: config.smtpPort === 465,
+        connectionTimeout: config.providerTimeoutMs,
+        greetingTimeout: config.providerTimeoutMs,
+        socketTimeout: config.providerTimeoutMs,
         auth: { user: config.smtpUser, pass: config.smtpPassword }
       });
       const result = await transport.sendMail({

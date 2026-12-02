@@ -15,6 +15,7 @@ interface DeliveryJob {
 @Injectable()
 export class NotificationDeliveryService implements OnModuleInit, OnModuleDestroy {
   private readonly redis: IORedis;
+  private readonly producerRedis: IORedis;
   private readonly queue: Queue<DeliveryJob>;
   private readonly worker: Worker<DeliveryJob>;
 
@@ -24,7 +25,13 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
     private readonly updates: DeliveryUpdatePublisher
   ) {
     this.redis = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
-    this.queue = new Queue<DeliveryJob>('notification-delivery', { connection: this.redis });
+    this.producerRedis = new IORedis(config.redisUrl, {
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
+      connectTimeout: 2000,
+      retryStrategy: (attempt) => Math.min(attempt * 100, 1000)
+    });
+    this.queue = new Queue<DeliveryJob>('notification-delivery', { connection: this.producerRedis });
     this.worker = new Worker<DeliveryJob>(
       'notification-delivery',
       async (job) => this.process(job.data.deliveryId),
@@ -53,7 +60,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       'SELECT user_id FROM alerts WHERE id = ?'
     ).get(alertId) as { user_id: string } | undefined;
     if (!alert) throw new Error(`Alert not found: ${alertId}`);
-    await this.schedule(deliveryId, idempotencyKey);
+    const scheduled = await this.schedule(deliveryId, idempotencyKey);
     this.publishUpdate({
       deliveryId,
       alertId,
@@ -62,7 +69,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       providerType,
       updatedAt: createdAt
     });
-    return true;
+    return scheduled;
   }
 
   async requeuePending(eventId?: string): Promise<number> {
@@ -120,7 +127,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
     this.updates.publish(update);
   }
 
-  private async schedule(deliveryId: string, idempotencyKey: string): Promise<void> {
+  private async schedule(deliveryId: string, idempotencyKey: string): Promise<boolean> {
     try {
       await this.queue.add('deliver', { deliveryId }, {
         jobId: idempotencyKey,
@@ -128,14 +135,17 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
         backoff: { type: 'exponential', delay: 1000 },
         removeOnComplete: true
       });
+      return true;
     } catch (error) {
       console.error(`Could not schedule delivery ${deliveryId}; it remains pending for recovery`, error);
+      return false;
     }
   }
 
   async onModuleDestroy(): Promise<void> {
     await this.worker.close();
     await this.queue.close();
+    await this.producerRedis.quit();
     await this.redis.quit();
   }
 }

@@ -20,7 +20,7 @@ docker compose --profile test build api-test
 docker compose --profile test run --rm api-test
 ```
 
-The current backend unit suite passed 15 suites and 58 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests.
+The current backend unit suite passed 16 suites and 62 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests. The root `npm test` command now runs both workspaces.
 - Independent coverage measured 79.62% backend statements / 62.70% branches and 76.60% frontend statements.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
@@ -44,12 +44,14 @@ With `docker compose up -d --build`:
 - Full HTTP integration coverage and real provider integration remain future work.
 - The production API image remains lean; the `api-test` Compose profile provides a
   dedicated image containing test sources and test configuration.
+- Compose readiness is covered by Redis and API healthchecks; API waits for healthy Redis
+  and web waits for a healthy API.
 - Host Node.js 26 cannot install the current `better-sqlite3` dependency: no compatible prebuilt binary is available and the fallback native build fails against Node 26 V8 APIs. The repository now enforces Node.js 22 through `.nvmrc`, npm `engine-strict`, and preflight scripts; Docker Node 22 remains the reproducible validation environment.
 
 ## Backend refactor validation
 
 - Split the former `AppService` into identity, alert, event-processing, notification-delivery, provider, and database services.
-- `npm test` passed with 3 suites and 14 tests.
+- Historical refactor snapshot: `npm test` passed with 3 suites and 14 tests.
 - Refactored Docker API build passed.
 - Refactored Compose smoke test passed for authentication, alert creation, matching delivery, duplicate event handling, and non-admin event rejection.
 - Frontend browser-fetch regression fixed; frontend unit suite passes 9 tests and Compose serves the updated web bundle with HTTP 200.

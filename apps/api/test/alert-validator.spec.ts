@@ -44,6 +44,11 @@ describe('AlertValidator', () => {
       category: 'breaking_news',
       conditions: { keywords: ['news'] }
     }, [{ providerType: 'slack', destination: 'channel-name' }])).toThrow('Invalid Slack webhook URL');
+    expect(() => validator.validate({
+      name: 'Alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] }
+    }, [{ providerType: 'slack', destination: 'http://127.0.0.1:3000/health' }])).toThrow('Invalid Slack webhook URL');
   });
 
   it('rejects empty keyword values', () => {

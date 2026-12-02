@@ -1,6 +1,11 @@
 services:
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     ports:
       - "6379:6379"
     volumes:
@@ -17,6 +22,7 @@ services:
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       JWT_SECRET: ${JWT_SECRET:-change-me-for-local-development}
       PROVIDER_MODE: ${PROVIDER_MODE:-local}
+      PROVIDER_TIMEOUT_MS: ${PROVIDER_TIMEOUT_MS:-10000}
       EMAIL_FROM: ${EMAIL_FROM:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -27,8 +33,15 @@ services:
       - "3000:3000"
     volumes:
       - api-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
   api-test:
     profiles:
       - test
@@ -41,7 +54,8 @@ services:
       JWT_SECRET: test-secret
       PROVIDER_MODE: local
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
   web:
     build:
       context: .
@@ -51,7 +65,8 @@ services:
     ports:
       - "5173:5173"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 volumes:
   redis-data:
   api-data:

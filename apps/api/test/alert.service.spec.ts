@@ -60,6 +60,12 @@ describe('AlertService', () => {
     expect(service.update(id, otherUser, { name: 'Hijacked' })).toBeUndefined();
     expect(service.delete(id, otherUser)).toBe(false);
     expect(service.list(admin)).toHaveLength(1);
+    expect(service.list(admin)[0].channels).toEqual([
+      expect.objectContaining({ providerType: 'slack', destination: '[redacted]' })
+    ]);
+    expect(service.get(id, user)?.channels).toEqual([
+      expect.objectContaining({ providerType: 'slack', destination: 'https://hooks.slack.com/services/test' })
+    ]);
     expect(service.delete(id, user)).toBe(true);
     expect(service.get(id, user)).toBeUndefined();
     expect(service.list(admin)).toHaveLength(0);

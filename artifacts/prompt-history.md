@@ -12,3 +12,16 @@ This log starts with the repository setup and discovery request. Add every meani
 - **Purpose:** Analyze the original DOCX brief without implementing the application.
 - **Outcome:** Created the discovery baseline: brief analysis, plan, assumptions, decision log, and initial acceptance criteria.
 - **Constraint:** No application code was started.
+
+## 2026-12-02 — Implementation, validation, and hardening
+
+- **Purpose:** Record the subsequent implementation, product corrections, QA handoff,
+  fixture investigations, security hardening, provider timeout work, duplicate-event
+  handling, and reproducibility improvements.
+- **Outcome:** The complete verbatim prompt records are maintained sequentially in
+  `prompts/003-*.md` through the current prompt file. Current backend validation is
+  16 suites / 62 tests and frontend validation is 9 files / 37 tests.
+- **Recent corrections:** Admin-owned legacy alerts no longer receive deliveries; queue
+  submission fails fast during Redis outages; admin destinations are redacted; Slack
+  destinations are host-restricted; provider calls are bounded; concurrent duplicate
+  events are reconciled; root tests cover both workspaces; Compose readiness is health-gated.

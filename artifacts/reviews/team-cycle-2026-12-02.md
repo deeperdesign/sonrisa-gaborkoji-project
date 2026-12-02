@@ -18,7 +18,7 @@
 ### High priority
 
 1. **Admin operational inspection is incomplete.** The approved scope calls for inspection of users, alerts, processed events, matches, and deliveries. Current API/UI coverage exposes alerts, deliveries, and topics, but not users, events, or matches.
-2. **Live queue startup can leave deliveries pending.** Independent QA reproduced a normal Compose startup where event ingestion reported a delivery but Redis contained no job; restarting the API and re-submitting the duplicate event recovered it.
+2. **Live queue startup can leave deliveries pending.** Reproduced and corrected during fixture validation: queue submission now fails fast, reports `deliveries: 0`, preserves the pending row, and duplicate-event reconciliation recovers it after Redis returns.
 3. **Live Slack destinations permit SSRF.** Any HTTP(S) URL is accepted and fetched by the server. Restrict live Slack destinations to approved webhook hosts and enforce egress controls.
 4. **Administrative alert projections expose destinations.** `/admin/alerts` can return recipient email addresses and Slack webhook URLs. Administrative projections must redact destinations, especially webhook secrets.
 5. **Current process artifacts misrepresent project status.** `artifacts/plan.md`, prompt history, approval statuses, and several architecture/review documents still describe discovery or preliminary design despite implementation and QA completion.

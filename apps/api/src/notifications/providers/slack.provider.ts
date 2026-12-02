@@ -17,11 +17,19 @@ export class SlackProvider implements NotificationProvider {
       };
     }
     try {
-      const response = await fetch(destination || config.slackWebhookUrl || '', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: `*${message.subject}*\n${message.body}` })
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), config.providerTimeoutMs);
+      let response: Response;
+      try {
+        response = await fetch(destination || config.slackWebhookUrl || '', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ text: `*${message.subject}*\n${message.body}` }),
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       if (!response.ok) {
         return {
           status: 'failed',

@@ -13,7 +13,8 @@ export const config = {
   smtpPort: Number(process.env.SMTP_PORT ?? 587),
   smtpUser: process.env.SMTP_USER,
   smtpPassword: process.env.SMTP_PASSWORD,
-  slackWebhookUrl: process.env.SLACK_WEBHOOK_URL
+  slackWebhookUrl: process.env.SLACK_WEBHOOK_URL,
+  providerTimeoutMs: Number(process.env.PROVIDER_TIMEOUT_MS ?? 10000)
 };
 
 export function validateProviderConfig(): void {
@@ -26,6 +27,9 @@ export function validateProviderConfig(): void {
   }
   if (config.providerMode !== 'local' && config.providerMode !== 'live') {
     throw new Error('PROVIDER_MODE must be either "local" or "live"');
+  }
+  if (!Number.isInteger(config.providerTimeoutMs) || config.providerTimeoutMs <= 0) {
+    throw new Error('PROVIDER_TIMEOUT_MS must be a positive integer');
   }
   if (config.providerMode === 'live') {
     if (config.jwtSecret === 'development-only-change-me') {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AlertConditions, Category, ProviderType } from '../types';
-import { isValidEmail, isValidHttpUrl } from '../input-validation';
+import { isValidEmail, isValidSlackWebhookUrl } from '../input-validation';
 
 export interface AlertInput {
   name: string;
@@ -39,7 +39,7 @@ export class AlertValidator {
       if (candidate.providerType === 'email' && !isValidEmail(destination)) {
         throw new Error('Invalid email destination');
       }
-      if (candidate.providerType === 'slack' && !isValidHttpUrl(destination)) {
+      if (candidate.providerType === 'slack' && !isValidSlackWebhookUrl(destination)) {
         throw new Error('Invalid Slack webhook URL');
       }
       return {

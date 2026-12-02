@@ -28,7 +28,7 @@ export class AlertService {
     const rows = (user.role === 'admin'
       ? this.database.connection.prepare(sql).all()
       : this.database.connection.prepare(sql).all(user.id)) as Record<string, unknown>[];
-    return rows.map((row) => this.hydrate(row));
+    return rows.map((row) => this.hydrate(row, user.role === 'admin'));
   }
 
   get(id: string, user: AuthUser): HydratedAlert | undefined {
@@ -38,7 +38,7 @@ export class AlertService {
     const row = (user.role === 'admin'
       ? this.database.connection.prepare(sql).get(id)
       : this.database.connection.prepare(sql).get(id, user.id)) as Record<string, unknown> | undefined;
-    return row ? this.hydrate(row) : undefined;
+    return row ? this.hydrate(row, user.role === 'admin') : undefined;
   }
 
   create(user: AuthUser, body: Record<string, unknown>): HydratedAlert | undefined {
@@ -64,7 +64,7 @@ export class AlertService {
         throw new AlertAuthorizationError('Administrators can only change alert status');
       }
     }
-    const current = this.get(id, user);
+    const current = this.find(id, user, false);
     if (!current) return undefined;
     const input = this.validator.validate(
       { ...current, ...body, conditions: body.conditions ?? current.conditions },
@@ -109,15 +109,28 @@ export class AlertService {
     }
   }
 
-  private hydrate(row: Record<string, unknown>): HydratedAlert {
+  private hydrate(row: Record<string, unknown>, redactDestinations = false): HydratedAlert {
     const channels = this.database.connection.prepare(
       'SELECT id, provider_type as providerType, destination FROM alert_channels WHERE alert_id = ?'
     ).all(row.id) as { id: unknown; providerType: unknown; destination: unknown }[];
+    const projectedChannels = redactDestinations
+      ? channels.map((channel) => ({ ...channel, destination: '[redacted]' }))
+      : channels;
     return {
       ...row,
       enabled: Boolean(row.enabled),
       conditions: JSON.parse(String(row.conditions_json)) as AlertConditions,
-      channels
+      channels: projectedChannels
     };
+  }
+
+  private find(id: string, user: AuthUser, redactDestinations: boolean): HydratedAlert | undefined {
+    const sql = user.role === 'admin'
+      ? 'SELECT * FROM alerts WHERE id = ? AND deleted_at IS NULL'
+      : 'SELECT * FROM alerts WHERE id = ? AND user_id = ? AND deleted_at IS NULL';
+    const row = (user.role === 'admin'
+      ? this.database.connection.prepare(sql).get(id)
+      : this.database.connection.prepare(sql).get(id, user.id)) as Record<string, unknown> | undefined;
+    return row ? this.hydrate(row, redactDestinations) : undefined;
   }
 }

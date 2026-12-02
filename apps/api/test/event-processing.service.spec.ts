@@ -103,6 +103,7 @@ describe('EventProcessingService', () => {
 
     expect(second).toEqual({ eventId: first.eventId, duplicate: true, deliveries: 0 });
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
+    expect(deliveries.requeuePending).toHaveBeenCalledWith(first.eventId);
     expect(database.connection.prepare('SELECT COUNT(*) AS count FROM events').get()).toEqual({ count: 1 });
   });
 

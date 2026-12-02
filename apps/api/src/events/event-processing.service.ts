@@ -21,17 +21,23 @@ export class EventProcessingService {
     const existing = this.database.connection.prepare(
       'SELECT id FROM events WHERE source_event_id = ?'
     ).get(normalizedEvent.sourceEventId) as { id: string } | undefined;
-    if (existing) {
-      await this.deliveries.requeuePending(existing.id);
-      return { eventId: existing.id, duplicate: true, deliveries: 0 };
-    }
+    if (existing) return this.reconcileDuplicate(existing.id);
 
     const eventId = randomUUID();
-    this.database.connection.prepare(
-      'INSERT INTO events (id,source_event_id,category,title,summary,location,severity,symbol,percentage_change,occurred_at,received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
-    ).run(eventId, normalizedEvent.sourceEventId, normalizedEvent.category, normalizedEvent.title, normalizedEvent.summary,
-      normalizedEvent.location ?? null, normalizedEvent.severity ?? null, normalizedEvent.symbol ?? null,
-      normalizedEvent.percentageChange ?? null, normalizedEvent.occurredAt, now);
+    try {
+      this.database.connection.prepare(
+        'INSERT INTO events (id,source_event_id,category,title,summary,location,severity,symbol,percentage_change,occurred_at,received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+      ).run(eventId, normalizedEvent.sourceEventId, normalizedEvent.category, normalizedEvent.title, normalizedEvent.summary,
+        normalizedEvent.location ?? null, normalizedEvent.severity ?? null, normalizedEvent.symbol ?? null,
+        normalizedEvent.percentageChange ?? null, normalizedEvent.occurredAt, now);
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes('UNIQUE')) throw error;
+      const concurrent = this.database.connection.prepare(
+        'SELECT id FROM events WHERE source_event_id = ?'
+      ).get(normalizedEvent.sourceEventId) as { id: string } | undefined;
+      if (!concurrent) throw error;
+      return this.reconcileDuplicate(concurrent.id);
+    }
 
     const alerts = this.database.connection.prepare(
       `SELECT a.*
@@ -61,5 +67,10 @@ export class EventProcessingService {
       }
     }
     return { eventId, duplicate: false, deliveries };
+  }
+
+  private async reconcileDuplicate(eventId: string): Promise<{ eventId: string; duplicate: true; deliveries: 0 }> {
+    await this.deliveries.requeuePending(eventId);
+    return { eventId, duplicate: true, deliveries: 0 };
   }
 }

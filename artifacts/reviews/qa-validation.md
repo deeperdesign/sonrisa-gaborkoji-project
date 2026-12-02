@@ -12,7 +12,7 @@ polling are not claimed.
 | Area | Evidence | Result |
 |---|---|---|
 | Backend Node requirement | `docker build -f Dockerfile.api -t qa-world-alerts-api .`; Node 22 image | Passed |
-| Backend tests and coverage | `docker compose --profile test run --rm api-test`; `npm test --workspace @world-alerts/api -- --coverage` | 15 suites / 58 tests passed; 85.55% statements, 66.55% branches |
+| Backend tests and coverage | `docker compose --profile test run --rm --no-deps api-test npm test`; `npm test --workspace @world-alerts/api -- --coverage` | 16 suites / 62 tests passed; 85.55% statements, 66.55% branches |
 | Frontend tests | `npm run test --workspace @world-alerts/web -- --coverage` | 9 files / 37 tests passed; 76.60% statements |
 | Frontend build/type check | `npm run build --workspace @world-alerts/web`; `npm run lint --workspace @world-alerts/web` | Passed |
 | Container builds/config | `docker compose config --quiet`; `docker compose build api web` | Passed |
@@ -43,6 +43,17 @@ polling are not claimed.
   `api-test` service containing source, test, and test configuration. The production API
   image remains lean, while `docker compose --profile test run --rm api-test` is fully
   self-contained.
+
+### QA-03 — Resolved — Redis outage could block event submission
+
+- **Correction:** Queue production uses a bounded producer connection. Failed scheduling
+  returns promptly with a durable pending row and duplicate-event reconciliation recovers it
+  after Redis returns.
+
+### QA-04 — Resolved — administrative destinations and unsafe Slack URLs
+
+- **Correction:** Administrative alert projections redact destinations, and Slack validation
+  accepts only HTTPS Slack webhook hosts with `/services/` paths.
 
 ## Quality review
 
