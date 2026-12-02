@@ -53,3 +53,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Add repeatable HTTP integration coverage for the API after the OpenAPI/controller refactor.
 - **Outcome:** Added a Docker-backed Nest/SQLite integration suite covering cookie authentication, owned alert lifecycle, role boundaries, admin destination redaction, and structured validation errors. The queue/provider boundary remains mocked.
+
+## 2026-12-02 — README architecture documentation
+
+- **Purpose:** Clearly explain the technologies, runtime boundaries, persistence, background processing, and notification-provider architecture.
+- **Outcome:** Added an architecture section covering React/Vite, NestJS, SQLite, Redis/BullMQ, notification adapters, REST/OpenAPI, SSE, and deferred external polling and retention behavior.

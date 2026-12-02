@@ -4,6 +4,86 @@ World Alerts is a demonstrable alert-management MVP for important world events. 
 
 The application is intentionally a local/demo MVP. It uses SQLite as the durable store, Redis/BullMQ for background delivery work, NestJS for the API, and React/Vite for the web interface.
 
+## Architecture
+
+World Alerts is a small full-stack TypeScript application composed of a React/Vite
+single-page web client, a NestJS HTTP API, SQLite persistence, and Redis-backed
+background delivery processing.
+
+```text
+Browser
+  |
+  | REST/JSON, session cookie, and SSE delivery updates
+  v
+React + Vite web app
+  |
+  v
+NestJS API
+  |-- authentication and role authorization
+  |-- alert, topic, event, and delivery application services
+  |-- OpenAPI/Swagger documentation at /docs
+  |
+  |-- SQLite: users, sessions, topics, alerts, events, matches, deliveries
+  |
+  `-- BullMQ queue -> Redis -> notification worker
+                              |-- local deterministic provider
+                              |-- SMTP email provider
+                              `-- Slack webhook provider
+```
+
+### Web application: React and Vite
+
+The frontend is a React single-page application built and served by Vite. It
+provides separate user and administrator workflows, calls the NestJS REST API
+through the typed API client, and listens to the authenticated Server-Sent Events
+(SSE) stream for delivery-status updates. Vite provides fast development reloads
+and produces the static production assets; it is not the application server.
+
+### API: NestJS
+
+The backend is a NestJS application running on Node.js. Resource-focused
+controllers define the HTTP boundary for authentication, alerts, topics,
+deliveries, health, and administration. Application services contain business
+rules such as ownership, role checks, event matching, deduplication, and delivery
+orchestration. DTOs and validation pipes protect the boundary, while the global
+exception filter returns structured API errors. Swagger generates the REST
+contract at `/docs` and `/openapi.json`.
+
+### Persistence: SQLite
+
+SQLite is the durable source of truth for this demo. It stores users and
+sessions, topics, user alerts, normalized events, alert matches, delivery
+records, and provider metadata. The API reads and writes this state directly
+through the database service. The database file is persisted through the
+configured `DATABASE_PATH` or the Compose volume, so restarting Redis does not
+replace or lose the recorded domain state.
+
+### Background delivery: Redis and BullMQ
+
+Event ingestion and alert matching create durable delivery records, then submit
+pending work to a BullMQ queue. Redis is the queue broker and BullMQ provides
+background job processing, bounded provider calls, and recovery of pending
+delivery work. Redis is not the source of truth: if queue submission is
+unavailable, the API reports the failure and the pending delivery remains
+observable in SQLite for recovery or operational inspection.
+
+### Notification providers
+
+Notification delivery uses a provider interface and registry rather than
+coupling domain logic to a single channel. The current adapters are deterministic
+local delivery, SMTP email, and Slack incoming webhooks. Adding a future channel
+means implementing the provider contract and registering it; alert matching and
+the delivery data model do not need to know provider-specific protocol details.
+
+### Runtime boundaries and deferred integrations
+
+The current MVP accepts normalized events through the administrative API and does
+not poll external event sources. A dedicated EventSource adapter and external
+polling remain deferred. The REST API and SSE stream are separate interfaces:
+SSE is used only for live delivery updates, while REST/OpenAPI is the canonical
+request/response contract. Retention and persisted retry-state policy beyond the
+current bounded queue/provider handling are also deferred.
+
 ## Features
 
 - User-owned alerts with create, edit, enable/disable, and delete lifecycle operations.
