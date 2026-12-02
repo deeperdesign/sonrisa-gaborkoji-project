@@ -9,6 +9,7 @@
 - API Docker build: passed with Node 22 Alpine.
 - Web Docker build: passed with TypeScript and Vite production build.
 - Compose configuration: passed `docker compose config --quiet`.
+- Independent QA handoff: `artifacts/reviews/qa-validation.md`.
 
 ## Automated tests
 
@@ -22,7 +23,8 @@ docker run --rm \
   sonrisa-gaborkoji-project-api npm test --workspace @world-alerts/api
 ```
 
-The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 7 files and 30 tests.
+The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 37 tests.
+- Independent coverage measured 79.62% backend statements / 62.70% branches and 76.60% frontend statements.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
 
@@ -43,6 +45,8 @@ With `docker compose up -d --build`:
 
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
 - Full HTTP integration coverage and real provider integration remain future work.
+- The production API image omits test sources; QA mounts the test directory and test
+  tsconfig explicitly. A dedicated test image/service would improve reproducibility.
 - Host Node.js 26 cannot install the current `better-sqlite3` dependency: no compatible prebuilt binary is available and the fallback native build fails against Node 26 V8 APIs. The repository now enforces Node.js 22 through `.nvmrc`, npm `engine-strict`, and preflight scripts; Docker Node 22 remains the reproducible validation environment.
 
 ## Backend refactor validation
@@ -68,7 +72,7 @@ With `docker compose up -d --build`:
 - Added backend tests for alert CRUD lifecycle, ownership isolation, soft-delete redaction, event processing, duplicate event idempotency, admin authorization, and authentication seeding.
 - Added frontend tests for dashboard aggregation and the admin demo-event request contract.
 - The new alert lifecycle tests exposed and verified a fix for invalid SQLite quoting in destination redaction.
-- Coverage remains unit-focused; no coverage percentage is claimed because the repository does not currently configure a coverage threshold or reporting workflow.
+- Frontend V8 coverage is configured through `@vitest/coverage-v8` and reported 76.60% statements, 84.96% branches, 60.24% functions, and 76.60% lines.
 
 ## Backend quality review
 
@@ -87,3 +91,17 @@ With `docker compose up -d --build`:
 - Alert validation rejects an empty topic before submission.
 - Frontend tests passed: 9 files and 37 tests.
 - Frontend V8 coverage passed with 76.60% statements, 84.96% branches, 60.24% functions, and 76.60% lines.
+
+## Full-stack integrity review
+
+- Review artifact: `artifacts/reviews/full-stack-integrity.md`.
+- Docker Compose startup, API health, web HTTP 200, user/admin session restoration, admin alert denial, and invalid-origin rejection all passed.
+
+## Independent QA handoff
+
+- Seeded user/admin login, session restore, topic visibility, admin alert denial,
+  invalid-origin rejection, malformed event rejection, secret-safe topic projections,
+  demo-topic matching, and local delivery history were re-executed.
+- No blocker or high-severity defect was reproduced.
+- Queue worker/provider failure and retry paths remain a medium evidence gap; see
+  `artifacts/reviews/qa-validation.md`.
