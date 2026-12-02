@@ -24,6 +24,10 @@ Demo accounts:
 - User: `user@example.com` / `user-password`
 - Admin: `admin@example.com` / `admin-password`
 
+## Known limitations
+
+- Private windows within the same browser profile share the authentication cookie. Logging in as another account replaces the shared session, so use separate browser profiles or browsers when testing user and admin accounts simultaneously.
+
 The default `PROVIDER_MODE=local` records deterministic provider results without network calls. To enable live delivery, copy `.env.example` to `.env`, set `PROVIDER_MODE=live`, provide SMTP and/or Slack configuration, and restart the API. Live delivery is not considered verified until a real credentialed integration test succeeds.
 
 ## Docker Compose
