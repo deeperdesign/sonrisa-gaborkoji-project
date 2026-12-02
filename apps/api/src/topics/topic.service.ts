@@ -33,10 +33,14 @@ export class TopicService {
   }
 
   isActiveSlug(slug: string): boolean {
+    return Boolean(this.activeBySlug(slug));
+  }
+
+  activeBySlug(slug: string): { id: string; slug: string } | undefined {
     const row = this.database.connection.prepare(
-      'SELECT id FROM topics WHERE slug = ? AND active = 1 AND deleted_at IS NULL'
-    ).get(slug);
-    return Boolean(row);
+      'SELECT id, slug FROM topics WHERE slug = ? AND active = 1 AND deleted_at IS NULL'
+    ).get(slug) as { id: string; slug: string } | undefined;
+    return row;
   }
 
   listAdmin(user: AuthUser): Topic[] {
@@ -88,9 +92,11 @@ export class TopicService {
       ? current.poll_interval_seconds : this.interval(body.pollIntervalSeconds);
     const credentialType = body.credentialType === undefined
       ? current.credential_type : this.credentialType(body.credentialType);
-    const credentialCiphertext = body.credentialValue === undefined
-      ? current.credential_ciphertext
-      : this.encryptCredential(body.credentialValue, credentialType);
+    const credentialCiphertext = credentialType === null
+      ? null
+      : body.credentialValue === undefined
+        ? current.credential_ciphertext
+        : this.encryptCredential(body.credentialValue, credentialType);
     const active = body.active === undefined ? current.active : this.boolean(body.active, 'Active');
     const now = new Date().toISOString();
     try {
@@ -112,8 +118,11 @@ export class TopicService {
     const topic = this.row(id);
     if (!topic) throw new Error('Topic not found');
     const references = this.database.connection.prepare(
-      'SELECT COUNT(*) as count FROM alerts WHERE category = ? AND deleted_at IS NULL'
-    ).get(topic.slug) as { count: number };
+      `SELECT COUNT(*) as count
+       FROM alerts
+       WHERE deleted_at IS NULL
+         AND (topic_id = ? OR (topic_id IS NULL AND category = ?))`
+    ).get(topic.id, topic.slug) as { count: number };
     if (references.count > 0) throw new TopicInUseError('Topic is in use by one or more alerts');
     this.database.connection.prepare('DELETE FROM topics WHERE id = ?').run(id);
   }

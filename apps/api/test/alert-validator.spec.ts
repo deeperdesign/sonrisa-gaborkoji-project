@@ -58,4 +58,17 @@ describe('AlertValidator', () => {
       conditions: { keywords: [' '] }
     }, [{ providerType: 'email', destination: 'user@example.com' }])).toThrow('Keywords must not be empty');
   });
+
+  it.each([
+    ['unknown conditions', { unsupported: 'value' }, 'Unsupported alert condition'],
+    ['empty location', { location: ' ' }, 'location must not be empty'],
+    ['empty symbol', { symbol: '' }, 'symbol must not be empty'],
+    ['invalid severity', { minSeverity: -1 }, 'minSeverity must be a valid number']
+  ])('rejects %s', (_case, conditions, message) => {
+    expect(() => validator.validate({
+      name: 'Alert',
+      category: 'breaking_news',
+      conditions
+    }, [{ providerType: 'email', destination: 'user@example.com' }])).toThrow(message);
+  });
 });

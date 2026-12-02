@@ -67,7 +67,7 @@ describe('HTTP integration', () => {
       .send({
         name: 'Integration alert',
         category: 'breaking_news',
-        conditions: { keywords: ['integration'] },
+        conditions: { keywords: ['integration'], location: 'global' },
         channels: [{ providerType: 'email', destination: 'integration@example.com' }]
       })
       .expect(201);
@@ -94,7 +94,7 @@ describe('HTTP integration', () => {
       .send({
         name: 'Redaction alert',
         category: 'breaking_news',
-        conditions: { keywords: ['redaction'] },
+        conditions: { keywords: ['redaction'], location: 'global' },
         channels: [{ providerType: 'email', destination: 'private@example.com' }]
       })
       .expect(201);

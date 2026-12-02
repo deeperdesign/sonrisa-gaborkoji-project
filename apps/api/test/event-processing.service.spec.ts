@@ -51,7 +51,8 @@ describe('EventProcessingService', () => {
     await expect(service.ingest(admin, event)).resolves.toEqual({
       eventId: expect.any(String),
       duplicate: false,
-      deliveries: 1
+      deliveries: 1,
+      queueFailures: 0
     });
 
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
@@ -64,7 +65,8 @@ describe('EventProcessingService', () => {
     await expect(service.ingest(admin, demoEvent)).resolves.toEqual({
       eventId: expect.any(String),
       duplicate: false,
-      deliveries: 1
+      deliveries: 1,
+      queueFailures: 0
     });
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
   });
@@ -84,7 +86,8 @@ describe('EventProcessingService', () => {
     await expect(service.ingest(admin, event)).resolves.toEqual({
       eventId: expect.any(String),
       duplicate: false,
-      deliveries: 1
+      deliveries: 1,
+      queueFailures: 0
     });
 
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
@@ -101,10 +104,21 @@ describe('EventProcessingService', () => {
     const first = await service.ingest(admin, event);
     const second = await service.ingest(admin, event);
 
-    expect(second).toEqual({ eventId: first.eventId, duplicate: true, deliveries: 0 });
+    expect(second).toEqual({ eventId: first.eventId, duplicate: true, deliveries: 0, queueFailures: 0 });
     expect(deliveries.enqueue).toHaveBeenCalledTimes(1);
     expect(deliveries.requeuePending).toHaveBeenCalledWith(first.eventId);
     expect(database.connection.prepare('SELECT COUNT(*) AS count FROM events').get()).toEqual({ count: 1 });
+  });
+
+  it('reports queue submission failures while retaining the delivery intent', async () => {
+    deliveries.enqueue.mockResolvedValueOnce(false);
+
+    await expect(service.ingest(admin, event)).resolves.toEqual({
+      eventId: expect.any(String),
+      duplicate: false,
+      deliveries: 0,
+      queueFailures: 1
+    });
   });
 
   it('rejects event ingestion from non-administrators', async () => {

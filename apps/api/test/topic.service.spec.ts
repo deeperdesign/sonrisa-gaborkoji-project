@@ -2,6 +2,7 @@ import { AlertService } from '../src/alerts/alert.service';
 import { AlertValidator } from '../src/alerts/alert-validator';
 import { DatabaseService } from '../src/infrastructure/database/database.service';
 import { createDatabase } from '../src/infrastructure/database/schema';
+import { config } from '../src/config';
 import { AuthUser } from '../src/types';
 import { TopicInUseError, TopicService } from '../src/topics/topic.service';
 
@@ -53,6 +54,28 @@ describe('TopicService', () => {
     expect(service.listActive().some((candidate) => candidate.id === topic.id)).toBe(false);
   });
 
+  it('clears stored credentials when credential type is cleared', () => {
+    const previousKey = config.sourceCredentialKey;
+    config.sourceCredentialKey = 'integration-source-key';
+    try {
+      const topic = service.create(admin, {
+        name: 'Credentialed topic',
+        slug: 'credentialed-topic',
+        credentialType: 'bearer',
+        credentialValue: 'secret-token'
+      });
+
+      service.update(admin, topic.id, { credentialType: null });
+
+      const row = database.connection.prepare(
+        'SELECT credential_type, credential_ciphertext FROM topics WHERE id = ?'
+      ).get(topic.id) as { credential_type: string | null; credential_ciphertext: string | null };
+      expect(row).toEqual({ credential_type: null, credential_ciphertext: null });
+    } finally {
+      config.sourceCredentialKey = previousKey;
+    }
+  });
+
   it('blocks non-admin changes and deletion of topics referenced by alerts', () => {
     expect(() => service.create(user, { name: 'Unauthorized', slug: 'unauthorized' }))
       .toThrow('Administrator access required');
@@ -64,6 +87,25 @@ describe('TopicService', () => {
       channels: [{ providerType: 'email', destination: 'user@example.com' }]
     });
 
+    expect(() => service.delete(admin, 'topic-breaking-news')).toThrow(TopicInUseError);
+  });
+
+  it('keeps alert references stable when a topic slug changes', () => {
+    const alerts = new AlertService(database, new AlertValidator(), service);
+    const alert = alerts.create(user, {
+      name: 'Stable topic alert',
+      category: 'breaking_news',
+      conditions: { keywords: ['news'] },
+      channels: [{ providerType: 'email', destination: 'user@example.com' }]
+    });
+    expect(alert).toBeDefined();
+
+    service.update(admin, 'topic-breaking-news', { slug: 'global_news' });
+
+    const stored = database.connection.prepare(
+      'SELECT category, topic_id FROM alerts WHERE id = ?'
+    ).get(alert?.id) as { category: string; topic_id: string };
+    expect(stored).toEqual({ category: 'breaking_news', topic_id: 'topic-breaking-news' });
     expect(() => service.delete(admin, 'topic-breaking-news')).toThrow(TopicInUseError);
   });
 

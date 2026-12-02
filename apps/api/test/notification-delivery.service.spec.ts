@@ -95,6 +95,25 @@ describe('NotificationDeliveryService worker paths', () => {
       .get('delivery-1')).toEqual({ count: 3 });
   });
 
+  it('records provider exceptions instead of leaving deliveries pending', async () => {
+    insertPendingDelivery();
+    provider.deliver.mockRejectedValue(new Error('provider connection reset'));
+
+    await expect((service as unknown as DeliveryWorker).process('delivery-1'))
+      .rejects.toThrow('provider connection reset');
+
+    expect(database.connection.prepare('SELECT status, error_details FROM notification_deliveries WHERE id = ?')
+      .get('delivery-1')).toEqual({
+        status: 'failed',
+        error_details: 'provider connection reset'
+      });
+    expect(database.connection.prepare('SELECT status, error_details FROM delivery_attempts WHERE delivery_id = ?')
+      .get('delivery-1')).toEqual({
+        status: 'failed',
+        error_details: 'provider connection reset'
+      });
+  });
+
   it('leaves a pending row recoverable when queue submission fails', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation();
     queue.add.mockRejectedValueOnce(new Error('Redis unavailable'));

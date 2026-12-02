@@ -13,7 +13,7 @@ export class DeliveryHistoryService {
           d.provider_type AS channel, d.updated_at AS timestamp
          FROM notification_deliveries d
          JOIN alerts a ON a.id = d.alert_id
-         LEFT JOIN topics t ON t.slug = a.category
+         LEFT JOIN topics t ON t.id = COALESCE(a.topic_id, (SELECT id FROM topics WHERE slug = a.category))
          LEFT JOIN delivery_history_hidden h ON h.delivery_id = d.id AND h.viewer_key = ?
          WHERE h.delivery_id IS NULL
          ORDER BY d.created_at DESC`
@@ -21,7 +21,7 @@ export class DeliveryHistoryService {
           d.provider_type AS channel, d.updated_at AS timestamp
          FROM notification_deliveries d
          JOIN alerts a ON a.id = d.alert_id
-         LEFT JOIN topics t ON t.slug = a.category
+         LEFT JOIN topics t ON t.id = COALESCE(a.topic_id, (SELECT id FROM topics WHERE slug = a.category))
          LEFT JOIN delivery_history_hidden h ON h.delivery_id = d.id AND h.viewer_key = ?
          WHERE h.delivery_id IS NULL AND a.user_id = ? ORDER BY d.created_at DESC`;
     return (user.role === 'admin'

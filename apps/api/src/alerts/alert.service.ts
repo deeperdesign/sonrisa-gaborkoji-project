@@ -44,13 +44,14 @@ export class AlertService {
   create(user: AuthUser, body: Record<string, unknown>): HydratedAlert | undefined {
     if (user.role !== 'user') throw new AlertAuthorizationError('Only users can create alerts');
     const input = this.validator.validate(body, body.channels);
-    if (!this.topics.isActiveSlug(input.category)) throw new Error('Unsupported alert topic');
+    const topic = this.topics.activeBySlug(input.category);
+    if (!topic) throw new Error('Unsupported alert topic');
     const id = randomUUID();
     const now = new Date().toISOString();
     const transaction = this.database.connection.transaction(() => {
       this.database.connection.prepare(
-        'INSERT INTO alerts (id,user_id,name,category,conditions_json,enabled,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)'
-      ).run(id, user.id, input.name, input.category, JSON.stringify(input.conditions), 1, now, now);
+        'INSERT INTO alerts (id,user_id,name,category,topic_id,conditions_json,enabled,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)'
+      ).run(id, user.id, input.name, input.category, topic.id, JSON.stringify(input.conditions), 1, now, now);
       this.insertChannels(id, input, now);
     });
     transaction();
@@ -70,12 +71,13 @@ export class AlertService {
       { ...current, ...body, conditions: body.conditions ?? current.conditions },
       body.channels ?? current.channels
     );
-    if (!this.topics.isActiveSlug(input.category)) throw new Error('Unsupported alert topic');
+    const topic = this.topics.activeBySlug(input.category);
+    if (!topic) throw new Error('Unsupported alert topic');
     const now = new Date().toISOString();
     this.database.connection.transaction(() => {
       this.database.connection.prepare(
-        'UPDATE alerts SET name = ?, category = ?, conditions_json = ?, enabled = ?, updated_at = ? WHERE id = ?'
-      ).run(input.name, input.category, JSON.stringify(input.conditions),
+        'UPDATE alerts SET name = ?, category = ?, topic_id = ?, conditions_json = ?, enabled = ?, updated_at = ? WHERE id = ?'
+      ).run(input.name, input.category, topic.id, JSON.stringify(input.conditions),
         body.enabled === undefined ? (current.enabled ? 1 : 0) : body.enabled ? 1 : 0, now, id);
       if (body.channels !== undefined) {
         this.database.connection.prepare('DELETE FROM alert_channels WHERE alert_id = ?').run(id);

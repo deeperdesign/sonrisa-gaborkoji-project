@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import IORedis from 'ioredis';
 import { config } from '../config';
 import { DatabaseService } from '../infrastructure/database/database.service';
-import { DeliveryMessage, DeliveryUpdate, ProviderType } from '../types';
+import { DeliveryMessage, DeliveryResult, DeliveryUpdate, ProviderType } from '../types';
 import { ProviderRegistry } from './provider-registry';
 import { DeliveryUpdatePublisher } from './delivery-update.publisher';
 
@@ -41,6 +41,16 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
 
   async onModuleInit(): Promise<void> {
     await this.requeuePending();
+  }
+
+  async isReady(): Promise<boolean> {
+    try {
+      this.database.connection.prepare('SELECT 1').get();
+      await this.producerRedis.ping();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async enqueue(
@@ -98,8 +108,19 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       eventId: String(event.id),
       alertId: String(alert.id)
     };
-    const result = await this.providers.get(delivery.provider_type as ProviderType)
-      .deliver(String(delivery.destination), message);
+    let result: DeliveryResult;
+    try {
+      result = await this.providers.get(delivery.provider_type as ProviderType)
+        .deliver(String(delivery.destination), message);
+    } catch (error) {
+      result = {
+        status: 'failed',
+        provider: delivery.provider_type as ProviderType,
+        timestamp: new Date().toISOString(),
+        errorDetails: error instanceof Error ? error.message : 'Notification provider failed',
+        transient: true
+      };
+    }
     const attempt = this.database.connection.prepare(
       'SELECT COUNT(*) as count FROM delivery_attempts WHERE delivery_id = ?'
     ).get(deliveryId) as { count: number };

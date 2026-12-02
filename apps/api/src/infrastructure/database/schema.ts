@@ -34,6 +34,7 @@ export function createDatabase(path: string): Database.Database {
       user_id TEXT NOT NULL REFERENCES users(id),
       name TEXT NOT NULL,
       category TEXT NOT NULL,
+      topic_id TEXT REFERENCES topics(id),
       conditions_json TEXT NOT NULL,
       enabled INTEGER NOT NULL DEFAULT 1,
       deleted_at TEXT,
@@ -51,6 +52,7 @@ export function createDatabase(path: string): Database.Database {
       id TEXT PRIMARY KEY,
       source_event_id TEXT NOT NULL UNIQUE,
       category TEXT NOT NULL,
+      topic_id TEXT REFERENCES topics(id),
       title TEXT NOT NULL,
       summary TEXT NOT NULL,
       location TEXT,
@@ -97,6 +99,24 @@ export function createDatabase(path: string): Database.Database {
       attempted_at TEXT NOT NULL,
       UNIQUE(delivery_id, attempt_number)
     );
+  `);
+  const alertColumns = db.prepare('PRAGMA table_info(alerts)').all() as { name: string }[];
+  if (!alertColumns.some((column) => column.name === 'topic_id')) {
+    db.exec('ALTER TABLE alerts ADD COLUMN topic_id TEXT REFERENCES topics(id)');
+  }
+  const eventColumns = db.prepare('PRAGMA table_info(events)').all() as { name: string }[];
+  if (!eventColumns.some((column) => column.name === 'topic_id')) {
+    db.exec('ALTER TABLE events ADD COLUMN topic_id TEXT REFERENCES topics(id)');
+  }
+  db.exec(`
+    UPDATE alerts
+    SET topic_id = (SELECT id FROM topics WHERE topics.slug = alerts.category)
+    WHERE topic_id IS NULL;
+    UPDATE events
+    SET topic_id = (SELECT id FROM topics WHERE topics.slug = events.category)
+    WHERE topic_id IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_alerts_topic_id ON alerts(topic_id);
+    CREATE INDEX IF NOT EXISTS idx_events_topic_id ON events(topic_id);
   `);
   const now = new Date().toISOString();
   const seed = db.prepare(
