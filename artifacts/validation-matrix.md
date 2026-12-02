@@ -29,6 +29,7 @@
 | Dynamic topic seeding | New database contains breaking news, market movement, and natural disaster topics | `topic.service.spec.ts` and Compose smoke test | Passed |
 | Topic authorization and lifecycle | Admin CRUD, non-admin denial, referenced-topic deletion conflict | `topic.service.spec.ts` | Passed |
 | Topic source configuration | URL, interval validation, credential metadata projection, demo-mode restriction | `topic.service.spec.ts` | Passed |
+| Topic edit source preservation | Editing an existing configured topic retains its API URL unless explicitly cleared | `topic.service.spec.ts`; `frontend-quality.md` | Passed |
 | Topic-selected demo delivery | Admin selects a seeded topic, submits demo event, matching user receives delivery processing | Docker Compose smoke test | Passed |
 | Scheduled external polling | Configured API is polled and arbitrary provider payloads are normalized | No selected provider contract | Deferred |
 | Delivery history metadata | Delivery list exposes and renders topic, channel, and latest status timestamp | API build, frontend build, Docker Compose delivery-history smoke test | Passed |

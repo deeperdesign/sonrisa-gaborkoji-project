@@ -139,6 +139,13 @@
 - **Reason:** Core service boundaries, authorization, idempotency, and provider abstraction are sound, but failure recovery and API boundary coverage are not yet strong enough for production claims.
 - **Evidence:** `artifacts/reviews/backend-quality.md`
 
+## D-029 — Preserve editable topic source configuration
+
+- **Status:** Confirmed by frontend review
+- **Decision:** Return the configured topic API URL to administrator-only topic projections so editing a topic preserves its source configuration unless the administrator explicitly clears it. Credentials remain write-only and excluded from all projections.
+- **Reason:** The frontend previously initialized the API URL as empty when selecting an existing topic, so saving unrelated metadata could silently switch the topic to demo mode.
+- **Evidence:** `artifacts/reviews/frontend-quality.md`
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

@@ -17,6 +17,7 @@ describe('validateAlertDraft', () => {
 
   it.each([
     ['missing name', { ...draft, name: '' }, 'Alert name is required.'],
+    ['missing topic', { ...draft, category: ' ' }, 'Select a topic.'],
     ['missing keyword', { ...draft, keyword: ' ' }, 'A keyword is required.'],
     ['invalid email', { ...draft, destination: 'name@domain' }, 'Enter a valid email destination.'],
     ['empty email', { ...draft, destination: ' ' }, 'A notification destination is required.'],

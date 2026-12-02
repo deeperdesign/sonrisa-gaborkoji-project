@@ -46,6 +46,9 @@ describe('TopicService', () => {
       hasApiUrl: true,
       pollIntervalSeconds: 60
     }));
+    expect(service.listAdmin(admin).find((candidate) => candidate.id === topic.id)).toEqual(
+      expect.objectContaining({ apiUrl: 'https://example.test/events' })
+    );
     expect(service.update(admin, topic.id, { active: false }).active).toBe(false);
     expect(service.listActive().some((candidate) => candidate.id === topic.id)).toBe(false);
   });

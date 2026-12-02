@@ -1,0 +1,1 @@
+review the frontend code as a senior react developer, check if react best practices are applyed and follow oop and solid principles as key rules to be kept, fix code coverage if needed, loop until frontend fulfills requirements

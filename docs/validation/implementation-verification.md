@@ -22,7 +22,7 @@ docker run --rm \
   sonrisa-gaborkoji-project-api npm test --workspace @world-alerts/api
 ```
 
-The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 7 files and 29 tests.
+The current backend unit suite passed 14 suites and 54 tests in the Node 22 Docker environment. The frontend unit suite passed 7 files and 30 tests.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
 
@@ -79,3 +79,11 @@ With `docker compose up -d --build`:
 - Pending delivery rows are requeued on startup and duplicate-event reconciliation with deterministic BullMQ job IDs.
 - Delivery-history persistence is isolated in `DeliveryHistoryService`.
 - Deeper worker retry and full HTTP controller tests remain documented follow-up work.
+
+## Frontend quality review
+
+- Review artifact: `artifacts/reviews/frontend-quality.md`.
+- Administrator topic projections preserve the configured API URL for safe editing while keeping credentials write-only.
+- Alert validation rejects an empty topic before submission.
+- Frontend tests passed: 9 files and 37 tests.
+- Frontend V8 coverage passed with 76.60% statements, 84.96% branches, 60.24% functions, and 76.60% lines.

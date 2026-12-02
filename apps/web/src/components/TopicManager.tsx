@@ -39,7 +39,7 @@ export function TopicManager({ topics, loading, onSave, onDelete, onDemo }: Topi
       name: topic.name,
       slug: topic.slug,
       description: topic.description ?? '',
-      apiUrl: '',
+      apiUrl: topic.apiUrl ?? '',
       pollIntervalSeconds: topic.pollIntervalSeconds?.toString() ?? '',
       credentialType: topic.credentialType ?? '',
       credentialValue: '',

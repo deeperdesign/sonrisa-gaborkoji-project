@@ -33,6 +33,7 @@ export interface Topic {
   slug: string;
   name: string;
   description?: string;
+  apiUrl?: string;
   active: boolean;
   hasApiUrl: boolean;
   pollIntervalSeconds?: number;

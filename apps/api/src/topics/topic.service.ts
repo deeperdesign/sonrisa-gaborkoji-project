@@ -44,7 +44,7 @@ export class TopicService {
     const rows = this.database.connection.prepare(
       'SELECT * FROM topics WHERE deleted_at IS NULL ORDER BY name'
     ).all() as TopicRow[];
-    return rows.map((row) => this.toTopic(row));
+    return rows.map((row) => this.toTopic(row, true));
   }
 
   create(user: AuthUser, body: Record<string, unknown>): Topic {
@@ -150,12 +150,13 @@ export class TopicService {
     ).get(id) as TopicRow | undefined;
   }
 
-  private toTopic(row: TopicRow): Topic {
+  private toTopic(row: TopicRow, includeApiUrl = false): Topic {
     return {
       id: row.id,
       slug: row.slug,
       name: row.name,
       description: row.description ?? undefined,
+      ...(includeApiUrl && row.api_url ? { apiUrl: row.api_url } : {}),
       active: Boolean(row.active),
       hasApiUrl: Boolean(row.api_url),
       pollIntervalSeconds: row.poll_interval_seconds ?? undefined,

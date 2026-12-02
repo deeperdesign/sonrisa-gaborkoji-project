@@ -88,7 +88,7 @@ Observed:
 - Provider adapter coverage improved to 91.66% statements.
 - `NotificationDeliveryService` remains 40.98% statements.
 
-Frontend validation also passed with 7 files and 29 tests. API and web production builds passed.
+Frontend validation also passed with 9 files and 37 tests. API and web production builds passed.
 
 ## Review decision
 
