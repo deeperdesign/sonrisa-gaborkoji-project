@@ -11,9 +11,8 @@ export interface AlertInput {
 @Injectable()
 export class AlertValidator {
   validate(body: Record<string, unknown>, channels: unknown): AlertInput {
-    const categories: Category[] = ['breaking_news', 'market_movement', 'natural_disaster'];
     if (typeof body.name !== 'string' || !body.name.trim()) throw new Error('Alert name is required');
-    if (!categories.includes(body.category as Category)) throw new Error('Unsupported alert category');
+    if (typeof body.category !== 'string' || !body.category.trim()) throw new Error('Alert topic is required');
     if (!body.conditions || typeof body.conditions !== 'object' || Array.isArray(body.conditions) ||
         Object.keys(body.conditions).length === 0) {
       throw new Error('At least one alert condition is required');

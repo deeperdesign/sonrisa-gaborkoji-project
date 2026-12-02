@@ -6,6 +6,7 @@ export const config = {
   frontendOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
   authCookieName: 'world_alerts_session',
   authCookieSecure: process.env.AUTH_COOKIE_SECURE === 'true',
+  sourceCredentialKey: process.env.SOURCE_CREDENTIAL_KEY,
   providerMode: process.env.PROVIDER_MODE ?? 'local',
   emailFrom: process.env.EMAIL_FROM,
   smtpHost: process.env.SMTP_HOST,

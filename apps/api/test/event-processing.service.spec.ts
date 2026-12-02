@@ -4,6 +4,7 @@ import { EventProcessingService } from '../src/events/event-processing.service';
 import { DatabaseService } from '../src/infrastructure/database/database.service';
 import { createDatabase } from '../src/infrastructure/database/schema';
 import { AuthUser, NormalizedEvent } from '../src/types';
+import { TopicService } from '../src/topics/topic.service';
 
 describe('EventProcessingService', () => {
   let database: DatabaseService;
@@ -29,7 +30,7 @@ describe('EventProcessingService', () => {
     database.connection.prepare(
       'INSERT INTO users (id,email,password_hash,role,created_at) VALUES (?,?,?,?,?)'
     ).run(admin.id, admin.email, 'test', admin.role, new Date().toISOString());
-    const alerts = new AlertService(database, new AlertValidator());
+    const alerts = new AlertService(database, new AlertValidator(), new TopicService(database));
     alerts.create(user, {
       name: 'Earthquake alert',
       category: 'natural_disaster',

@@ -1,0 +1,1 @@
+just go back to the original brief /home/gaborkoji/Documents/Coding/Sonrisahw/sonrisa-gaborkoji-project/docs/brief.md and try to understand it together. Where does these alert topics shall come from? Is there any information about that already in the repo?

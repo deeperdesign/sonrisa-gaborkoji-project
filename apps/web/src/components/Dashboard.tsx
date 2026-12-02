@@ -2,6 +2,9 @@ import { AlertForm } from './AlertForm';
 import { AlertList } from './AlertList';
 import { DeliveryHistory } from './DeliveryHistory';
 import { AlertDraft, Alert, Delivery, User } from '../types';
+import { Topic } from '../types';
+import { TopicDraft } from '../services/topic.service';
+import { TopicManager } from './TopicManager';
 
 interface DashboardProps {
   user: User;
@@ -9,11 +12,15 @@ interface DashboardProps {
   deliveries: Delivery[];
   loading: boolean;
   onCreateAlert: (draft: AlertDraft) => Promise<void>;
-  onDemoEvent: () => Promise<void>;
+  topics: Topic[];
+  adminTopics: Topic[];
+  onSaveTopic: (id: string | undefined, draft: TopicDraft) => Promise<void>;
+  onDeleteTopic: (id: string) => Promise<void>;
+  onDemoEvent: (id: string) => Promise<void>;
   onSignOut: () => void;
 }
 
-export function Dashboard({ user, alerts, deliveries, loading, onCreateAlert, onDemoEvent, onSignOut }: DashboardProps) {
+export function Dashboard({ user, alerts, deliveries, loading, topics, adminTopics, onCreateAlert, onSaveTopic, onDeleteTopic, onDemoEvent, onSignOut }: DashboardProps) {
   return (
     <main className="shell">
       <header className="header">
@@ -21,10 +28,10 @@ export function Dashboard({ user, alerts, deliveries, loading, onCreateAlert, on
         <button onClick={onSignOut}>Sign out</button>
       </header>
       <section className="grid">
-        <AlertForm onSubmit={onCreateAlert} loading={loading} />
+        <AlertForm onSubmit={onCreateAlert} loading={loading} topics={topics} />
         <div>
           <AlertList alerts={alerts} />
-          {user.role === 'admin' && <button onClick={onDemoEvent} disabled={loading}>Submit demo event</button>}
+          {user.role === 'admin' && <TopicManager topics={adminTopics} loading={loading} onSave={onSaveTopic} onDelete={onDeleteTopic} onDemo={onDemoEvent} />}
         </div>
       </section>
       <DeliveryHistory deliveries={deliveries} />

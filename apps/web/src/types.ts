@@ -1,5 +1,5 @@
 export type Role = 'user' | 'admin';
-export type Category = 'breaking_news' | 'market_movement' | 'natural_disaster';
+export type Category = string;
 export type ProviderType = 'email' | 'slack';
 
 export interface User {
@@ -19,8 +19,11 @@ export interface Alert {
 
 export interface Delivery {
   id: string;
+  topic_name: string;
   provider_type: ProviderType;
+  channel: ProviderType;
   status: 'pending' | 'succeeded' | 'failed' | 'retry_pending';
+  timestamp: string;
   error_details?: string;
 }
 
@@ -34,4 +37,17 @@ export interface AlertDraft {
   keyword: string;
   providerType: ProviderType;
   destination: string;
+}
+
+export interface Topic {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  active: boolean;
+  hasApiUrl: boolean;
+  pollIntervalSeconds?: number;
+  credentialType?: 'bearer' | 'api_key';
+  createdAt: string;
+  updatedAt: string;
 }

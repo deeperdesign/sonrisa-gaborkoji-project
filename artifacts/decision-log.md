@@ -65,6 +65,50 @@
 - **Reason:** The admin view must be useful for investigation without becoming an unrestricted control plane.
 - **Constraint:** Retry actions remain subject to the separate retry-policy decision and must be bounded and auditable.
 
+## D-020 — Propose delivery-log management and selectable demo scenarios
+
+- **Status:** Proposed; awaiting user approval
+- **Decision:** Add ownership-authorized single-delivery deletion, a visible latest-status timestamp, and an administrator-only selector for controlled deterministic demo-event scenarios.
+- **Reason:** The requested UI workflows need explicit API semantics and must preserve delivery authorization, operational reliability, and the existing live-update architecture.
+- **Proposed deletion policy:** Soft-delete delivery records from user/admin lists without cancelling provider work or deleting related alerts/events.
+- **Proposed timestamp:** Display `updated_at` as the latest delivery status timestamp.
+- **Proposed demo scope:** Select among deterministic fixtures for the three approved event categories; do not expose arbitrary event payload entry or recipient impersonation.
+- **Open decisions:** Hard versus soft deletion, single versus bulk deletion, the meaning of “what to deliver,” fixture selection, and timestamp label.
+- **Approval needed:** Product and architecture approval before implementation.
+
+## D-021 — Keep event ingestion replaceable by API adapters
+
+- **Status:** Confirmed requirement; source-specific design proposed
+- **Decision:** Keep deterministic event fixtures behind a normalized event-source boundary so future news, market, or disaster APIs can be connected without changing alert matching or notification delivery.
+- **Reason:** The original brief does not identify a live source, but the MVP must not make the fixture format a permanent provider dependency.
+- **Current boundary:** Administrator-controlled normalized event ingestion is the reproducible MVP source.
+- **Future adapter responsibilities:** Provider authentication, raw payload mapping, polling/webhook behavior, cursors, rate limits, retries, stable source identifiers, and explicit failure reporting.
+- **Deferred decisions:** First external provider, polling versus webhook operation, provider-specific contract, and production credential/secret policy.
+- **Reversal trigger:** None expected; a selected provider may refine the adapter contract without changing the domain boundary.
+
+## D-022 — Propose database-backed topics and safe source configuration
+
+- **Status:** Proposed; awaiting product and architecture approval
+- **Decision:** Replace fixed event-category choices with database-backed topics, expose topic CRUD to administrators, allow topic-linked source configuration, and retain deterministic demo mode when no API URL is configured.
+- **Reason:** The requested admin workflow requires editable topic vocabulary while preserving the approved event-source adapter boundary.
+- **Recommended milestone:** Persist and validate configuration plus manual/demo operation first; add scheduled polling only after a concrete provider response contract and credential policy are approved.
+- **Security constraint:** Credentials must be write-only in the UI, absent from responses/logs/events, and encrypted or stored through an approved secret-management mechanism.
+- **Rejected shortcut:** Silently falling back to demo after a configured API failure, because it would falsely imply live source coverage.
+- **Approval needed:** Topic deletion/reference policy, credential schemes and storage, normalized API response contract, polling scope, interval bounds, and failure policy.
+
+## D-023 — Approve hard deletion and seeded default topics
+
+- **Status:** Confirmed by user
+- **Decision:** Hard deletion is acceptable for the demo project, and the database must seed breaking news, market movement, and natural disaster topics on initial setup.
+- **Reason:** The demo does not require archival topic history, while default topics provide a usable starting experience without manual bootstrap.
+- **Constraint:** Hard deletion is blocked when alerts reference the topic; it must not silently reassign or delete those alerts.
+
+## D-024 — Approve topic deletion conflict behavior
+
+- **Status:** Confirmed by user
+- **Decision:** Permit hard deletion only for topics without referencing alerts. Return an actionable conflict for topics in use.
+- **Reason:** This preserves user alerts while keeping the demo project's topic lifecycle simple.
+
 ## D-010 — Use queued modular providers with local mode by default
 
 - **Status:** Confirmed by user direction

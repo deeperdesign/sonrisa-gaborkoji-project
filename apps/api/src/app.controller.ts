@@ -11,6 +11,7 @@ import {
   Req,
   Res,
   Sse,
+  HttpCode,
   UseGuards
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -23,6 +24,7 @@ import { EventProcessingService } from './events/event-processing.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
 import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
 import { NormalizedEvent } from './types';
+import { TopicInUseError, TopicService } from './topics/topic.service';
 
 @Controller()
 export class AppController {
@@ -33,6 +35,7 @@ export class AppController {
     private readonly events: EventProcessingService,
     private readonly deliveryService: NotificationDeliveryService,
     private readonly deliveryUpdates: DeliveryUpdatePublisher,
+    private readonly topics: TopicService,
     private readonly jwt: JwtService
   ) {}
 
@@ -61,6 +64,12 @@ export class AppController {
   @Get('/me')
   me(@Req() req: AuthenticatedRequest) {
     return req.user;
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('/topics')
+  topicsList() {
+    return this.topics.listActive();
   }
 
   @UseGuards(AuthGuard)
@@ -128,7 +137,59 @@ export class AppController {
       const status = error instanceof Error && error.message.includes('Administrator') ? HttpStatus.FORBIDDEN : HttpStatus.BAD_REQUEST;
       throw new HttpException(error instanceof Error ? error.message : 'Invalid event', status);
     }
-  }
+    }
+
+    @UseGuards(AuthGuard)
+    @Get('/admin/topics')
+    adminTopics(@Req() req: AuthenticatedRequest) {
+      try {
+        return this.topics.listAdmin(req.user);
+      } catch (error) {
+        throw this.topicError(error);
+    }
+    }
+
+    @UseGuards(AuthGuard)
+    @Post('/admin/topics')
+    createTopic(@Req() req: AuthenticatedRequest, @Body() body: Record<string, unknown>) {
+      try {
+        return this.topics.create(req.user, body);
+      } catch (error) {
+        throw this.topicError(error);
+    }
+    }
+
+    @UseGuards(AuthGuard)
+    @Patch('/admin/topics/:id')
+    updateTopic(@Req() req: AuthenticatedRequest, @Param('id') id: string, @Body() body: Record<string, unknown>) {
+      try {
+        return this.topics.update(req.user, id, body);
+      } catch (error) {
+        throw this.topicError(error);
+    }
+    }
+
+    @UseGuards(AuthGuard)
+    @Delete('/admin/topics/:id')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    deleteTopic(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+      try {
+        this.topics.delete(req.user, id);
+      } catch (error) {
+        throw this.topicError(error);
+    }
+    }
+
+    @UseGuards(AuthGuard)
+    @Post('/admin/topics/:id/demo')
+    async submitTopicDemo(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+      try {
+        const event = await this.topics.demoEvent(req.user, id);
+        return this.events.ingest(req.user, event);
+      } catch (error) {
+        throw this.topicError(error);
+      }
+    }
 
   @UseGuards(AuthGuard)
   @Get('/admin/alerts')
@@ -142,5 +203,18 @@ export class AppController {
   adminDeliveries(@Req() req: AuthenticatedRequest) {
     if (req.user.role !== 'admin') throw new HttpException('Administrator access required', HttpStatus.FORBIDDEN);
     return this.deliveryService.list(req.user);
+  }
+
+  private topicError(error: unknown): HttpException {
+    if (error instanceof TopicInUseError) {
+      return new HttpException(error.message, HttpStatus.CONFLICT);
+    }
+    if (error instanceof Error && error.message.includes('Administrator')) {
+      return new HttpException(error.message, HttpStatus.FORBIDDEN);
+    }
+    if (error instanceof Error && error.message === 'Topic not found') {
+      return new HttpException(error.message, HttpStatus.NOT_FOUND);
+    }
+    return new HttpException(error instanceof Error ? error.message : 'Invalid topic request', HttpStatus.BAD_REQUEST);
   }
 }

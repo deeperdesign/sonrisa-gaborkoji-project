@@ -26,3 +26,9 @@
 | Event orchestration | Admin authorization, matching delivery enqueue, durable match record, duplicate source-event handling | `npm test` / `event-processing.service.spec.ts` | Passed |
 | Authentication service | Demo seeding, valid authentication, invalid credentials, safe user projection | `npm test` / `auth.service.spec.ts` | Passed |
 | Frontend dashboard service | Dashboard aggregation and deterministic admin demo-event request | `npm run test --workspace @world-alerts/web` / `alert-service.test.ts` | Passed |
+| Dynamic topic seeding | New database contains breaking news, market movement, and natural disaster topics | `topic.service.spec.ts` and Compose smoke test | Passed |
+| Topic authorization and lifecycle | Admin CRUD, non-admin denial, referenced-topic deletion conflict | `topic.service.spec.ts` | Passed |
+| Topic source configuration | URL, interval validation, credential metadata projection, demo-mode restriction | `topic.service.spec.ts` | Passed |
+| Topic-selected demo delivery | Admin selects a seeded topic, submits demo event, matching user receives delivery processing | Docker Compose smoke test | Passed |
+| Scheduled external polling | Configured API is polled and arbitrary provider payloads are normalized | No selected provider contract | Deferred |
+| Delivery history metadata | Delivery list exposes and renders topic, channel, and latest status timestamp | API build, frontend build, Docker Compose delivery-history smoke test | Passed |

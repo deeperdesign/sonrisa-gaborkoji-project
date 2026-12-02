@@ -24,21 +24,6 @@ export class AlertService {
     return this.api.request<Delivery[]>('/deliveries');
   }
 
-  submitDemoEvent(): Promise<void> {
-    return this.api.request('/admin/events', {
-      method: 'POST',
-      body: JSON.stringify({
-        sourceEventId: `demo-${Date.now()}`,
-        category: 'natural_disaster',
-        title: 'Earthquake detected',
-        summary: 'A significant earthquake was reported.',
-        location: 'Iceland',
-        severity: 4,
-        occurredAt: new Date().toISOString()
-      })
-    }).then(() => undefined);
-  }
-
   async loadDashboard(): Promise<{
     user: User;
     alerts: Alert[];

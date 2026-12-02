@@ -39,4 +39,11 @@ describe('ApiClient', () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  it('accepts empty successful responses such as delete operations', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const client = new ApiClient('http://api.test', fetcher);
+
+    await expect(client.request<void>('/admin/topics/topic-1', { method: 'DELETE' })).resolves.toBeUndefined();
+  });
 });

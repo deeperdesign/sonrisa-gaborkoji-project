@@ -46,21 +46,4 @@ describe('AlertService', () => {
     ]);
   });
 
-  it('submits the deterministic demo event contract', async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
-    const service = new AlertService(new ApiClient('http://api.test', fetcher));
-
-    await service.submitDemoEvent();
-
-    const request = fetcher.mock.calls[0][1] as RequestInit;
-    const body = JSON.parse(String(request.body));
-    expect(fetcher.mock.calls[0][0]).toBe('http://api.test/admin/events');
-    expect(body).toEqual(expect.objectContaining({
-      category: 'natural_disaster',
-      title: 'Earthquake detected',
-      location: 'Iceland',
-      severity: 4
-    }));
-    expect(body.sourceEventId).toMatch(/^demo-\d+$/);
-  });
 });

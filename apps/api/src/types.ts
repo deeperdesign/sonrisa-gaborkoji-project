@@ -1,5 +1,5 @@
 export type Role = 'user' | 'admin';
-export type Category = 'breaking_news' | 'market_movement' | 'natural_disaster';
+export type Category = string;
 export type ProviderType = 'email' | 'slack';
 
 export interface AuthUser {
@@ -26,6 +26,19 @@ export interface NormalizedEvent {
   symbol?: string;
   percentageChange?: number;
   occurredAt: string;
+}
+
+export interface Topic {
+  id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  active: boolean;
+  hasApiUrl: boolean;
+  pollIntervalSeconds?: number;
+  credentialType?: 'bearer' | 'api_key';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DeliveryMessage {

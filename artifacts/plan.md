@@ -4,7 +4,7 @@
 
 Transform the vague alerting brief into a small, working, demonstrable alert-management application while making assumptions, decisions, rejected AI output, and validation evidence visible.
 
-## Current phase: discovery
+## Current phase: discovery — dynamic topics and configurable event sources
 
 No application implementation begins until the product boundary, domain vocabulary, acceptance criteria, and first vertical slice are approved in the artifacts below.
 
@@ -52,6 +52,19 @@ No application implementation begins until the product boundary, domain vocabula
 - Validation findings are classified and resolved or explicitly accepted.
 - Claims about integrations are backed by observed evidence.
 - The final scope and residual risks are documented.
+
+### 5. Dynamic topic/source milestone
+
+**Outcome:** Administrators manage database-backed topics and safely configure or demonstrate event sources without coupling external APIs to alert matching.
+
+**Exit criteria:**
+
+- Topic CRUD, ownership/role checks, reference behavior, and validation are approved and tested.
+- User and admin dropdowns read active topics from the database.
+- Demo submission works only for topics without an API URL and produces normal matching/delivery behavior.
+- External source configuration is secret-safe and has explicit failure behavior.
+- The selected polling scope, normalized provider contract, and interval policy are documented.
+- No live provider capability is claimed without an executable integration test.
 
 ## Proposed first vertical slice
 

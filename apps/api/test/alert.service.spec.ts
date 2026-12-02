@@ -3,6 +3,7 @@ import { AlertValidator } from '../src/alerts/alert-validator';
 import { DatabaseService } from '../src/infrastructure/database/database.service';
 import { createDatabase } from '../src/infrastructure/database/schema';
 import { AuthUser } from '../src/types';
+import { TopicService } from '../src/topics/topic.service';
 
 describe('AlertService', () => {
   let database: DatabaseService;
@@ -22,7 +23,7 @@ describe('AlertService', () => {
     database.connection.prepare(
       'INSERT INTO users (id,email,password_hash,role,created_at) VALUES (?,?,?,?,?)'
     ).run(admin.id, admin.email, 'test', admin.role, new Date().toISOString());
-    service = new AlertService(database, new AlertValidator());
+    service = new AlertService(database, new AlertValidator(), new TopicService(database));
   });
 
   afterEach(() => database.connection.close());

@@ -1,0 +1,1 @@
+add a feature to delete the delivery log on the ui both for admin and user. go through the proper process of ai team, in addition on the frontend delivery timestamp shall be shown as well, on the admin i want an option to select what to deliver for demo purposes

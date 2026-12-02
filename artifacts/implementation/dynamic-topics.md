@@ -1,0 +1,26 @@
+# Dynamic Topics Implementation Notes
+
+## Implemented scope
+
+- Database-backed topics with seeded breaking news, market movement, and natural disaster records.
+- Authenticated active-topic listing for user alert creation.
+- Administrator topic create, update, list, and delete endpoints.
+- Topic deletion returns a conflict when an active alert references the topic.
+- Optional API URL, polling interval, credential type, and encrypted credential storage.
+- Credential values are write-only and are not returned in topic projections.
+- Administrator-selected deterministic demo events for topics without an API URL.
+- Frontend topic dropdown for alert creation.
+- Frontend administrator topic/source management and demo-event controls.
+- Delivery history now shows topic, channel, status, and latest status timestamp.
+- Empty `204` API responses are supported by the frontend client.
+
+## Deliberate boundary
+
+The current implementation stores and validates external source configuration but does not yet run a scheduled external poller or infer arbitrary provider payload mappings. A selected external provider must first confirm the normalized response contract, credential scheme, polling lifecycle, timeout/retry policy, and secret-management deployment key. Demo mode is explicit and is disabled whenever an API URL is configured.
+
+## Validation evidence
+
+- Backend: 10 suites, 36 tests passed in the Node 22 Docker environment.
+- Frontend: 6 files, 17 tests passed.
+- Production API and web build passed.
+- Docker Compose smoke test passed for seeded topics, admin authorization, user alert creation, selected topic demo submission, and delivery processing.

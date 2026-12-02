@@ -5,7 +5,8 @@ import { LoginForm } from './components/LoginForm';
 import { AlertService } from './services/alert.service';
 import { AuthService } from './services/auth.service';
 import { DeliveryUpdateService } from './services/delivery-update.service';
-import { AlertDraft, Alert, Delivery, User } from './types';
+import { AlertDraft, Alert, Delivery, Topic, User } from './types';
+import { TopicDraft, TopicService } from './services/topic.service';
 
 const api = new ApiClient(import.meta.env.VITE_API_URL ?? 'http://localhost:3000');
 const deliveryUpdates = new DeliveryUpdateService(
@@ -15,17 +16,23 @@ const deliveryUpdates = new DeliveryUpdateService(
 export function App() {
   const authService = useMemo(() => new AuthService(api), []);
   const alertService = useMemo(() => new AlertService(api), []);
+  const topicService = useMemo(() => new TopicService(api), []);
   const [user, setUser] = useState<User | null>(null);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [adminTopics, setAdminTopics] = useState<Topic[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const loadDashboard = async () => {
     const dashboard = await alertService.loadDashboard();
+    const availableTopics = await topicService.list();
     setUser(dashboard.user);
     setAlerts(dashboard.alerts);
     setDeliveries(dashboard.deliveries);
+    setTopics(availableTopics);
+    setAdminTopics(dashboard.user.role === 'admin' ? await topicService.listAdmin() : []);
   };
 
   useEffect(() => {
@@ -36,7 +43,7 @@ export function App() {
         }
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [alertService, topicService]);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -95,11 +102,28 @@ export function App() {
     }
   };
 
-  const sendDemoEvent = async () => {
+  const refreshTopics = async () => {
+    const availableTopics = await topicService.list();
+    setTopics(availableTopics);
+    if (user?.role === 'admin') setAdminTopics(await topicService.listAdmin());
+  };
+
+  const saveTopic = async (id: string | undefined, draft: TopicDraft) => {
+    if (id) await topicService.update(id, draft);
+    else await topicService.create(draft);
+    await refreshTopics();
+  };
+
+  const deleteTopic = async (id: string) => {
+    await topicService.delete(id);
+    await refreshTopics();
+  };
+
+  const sendDemoEvent = async (topicId: string) => {
     setLoading(true);
     setError('');
     try {
-      await alertService.submitDemoEvent();
+      await topicService.demo(topicId);
       setError('Demo event submitted. Delivery history will update automatically.');
       await alertService.listDeliveries().then(setDeliveries);
     } catch (reason) {
@@ -118,6 +142,8 @@ export function App() {
       setUser(null);
       setAlerts([]);
       setDeliveries([]);
+      setTopics([]);
+      setAdminTopics([]);
     }
   };
 
@@ -128,7 +154,8 @@ export function App() {
     <>
       {error && <p className="notice" role="status">{error}</p>}
       <Dashboard user={user} alerts={alerts} deliveries={deliveries} loading={loading}
-        onCreateAlert={createAlert} onDemoEvent={sendDemoEvent}
+        topics={topics} adminTopics={adminTopics} onCreateAlert={createAlert}
+        onSaveTopic={saveTopic} onDeleteTopic={deleteTopic} onDemoEvent={sendDemoEvent}
         onSignOut={signOut} />
     </>
   );

@@ -34,8 +34,18 @@ export class NotificationDeliveryService implements OnModuleDestroy {
 
   list(user: AuthUser): Record<string, unknown>[] {
     const sql = user.role === 'admin'
-      ? 'SELECT * FROM notification_deliveries ORDER BY created_at DESC'
-      : 'SELECT d.* FROM notification_deliveries d JOIN alerts a ON a.id = d.alert_id WHERE a.user_id = ? ORDER BY d.created_at DESC';
+      ? `SELECT d.*, COALESCE(t.name, a.category) AS topic_name,
+          d.provider_type AS channel, d.updated_at AS timestamp
+         FROM notification_deliveries d
+         JOIN alerts a ON a.id = d.alert_id
+         LEFT JOIN topics t ON t.slug = a.category
+         ORDER BY d.created_at DESC`
+      : `SELECT d.*, COALESCE(t.name, a.category) AS topic_name,
+          d.provider_type AS channel, d.updated_at AS timestamp
+         FROM notification_deliveries d
+         JOIN alerts a ON a.id = d.alert_id
+         LEFT JOIN topics t ON t.slug = a.category
+         WHERE a.user_id = ? ORDER BY d.created_at DESC`;
     return (user.role === 'admin'
       ? this.database.connection.prepare(sql).all()
       : this.database.connection.prepare(sql).all(user.id)) as Record<string, unknown>[];

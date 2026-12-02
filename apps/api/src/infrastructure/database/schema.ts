@@ -7,6 +7,21 @@ export function createDatabase(path: string): Database.Database {
   const db = new Database(path);
   db.pragma('foreign_keys = ON');
   db.exec(`
+    CREATE TABLE IF NOT EXISTS topics (
+      id TEXT PRIMARY KEY,
+      slug TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      description TEXT,
+      active INTEGER NOT NULL DEFAULT 1,
+      api_url TEXT,
+      poll_interval_seconds INTEGER,
+      credential_type TEXT,
+      credential_ciphertext TEXT,
+      demo_event_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
@@ -78,5 +93,27 @@ export function createDatabase(path: string): Database.Database {
       UNIQUE(delivery_id, attempt_number)
     );
   `);
+  const now = new Date().toISOString();
+  const seed = db.prepare(
+    'INSERT OR IGNORE INTO topics (id,slug,name,description,active,demo_event_json,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)'
+  );
+  seed.run(
+    'topic-breaking-news', 'breaking_news', 'Breaking news',
+    'Important breaking news events', 1,
+    JSON.stringify({ title: 'Breaking news demo', summary: 'A breaking news demo event was reported.' }),
+    now, now
+  );
+  seed.run(
+    'topic-market-movement', 'market_movement', 'Market movement',
+    'Significant market movement events', 1,
+    JSON.stringify({ title: 'Market movement demo', summary: 'A significant market movement was detected.', symbol: 'DEMO', percentageChange: 5.2 }),
+    now, now
+  );
+  seed.run(
+    'topic-natural-disaster', 'natural_disaster', 'Natural disaster',
+    'Significant natural disaster events', 1,
+    JSON.stringify({ title: 'Natural disaster demo', summary: 'A significant natural disaster was reported.', location: 'Iceland', severity: 4 }),
+    now, now
+  );
   return db;
 }

@@ -14,6 +14,7 @@ import { DatabaseService } from './infrastructure/database/database.service';
 import { NotificationDeliveryService } from './notifications/notification-delivery.service';
 import { ProviderRegistry } from './notifications/provider-registry';
 import { DeliveryUpdatePublisher } from './notifications/delivery-update.publisher';
+import { TopicService } from './topics/topic.service';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { DeliveryUpdatePublisher } from './notifications/delivery-update.publish
     DeliveryUpdatePublisher,
     NotificationDeliveryService,
     EventProcessingService,
+    TopicService,
     AuthGuard,
     { provide: APP_GUARD, useClass: OriginGuard }
   ]

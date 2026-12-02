@@ -16,3 +16,12 @@
 - Are Slack destinations user-level webhooks, workspace channels, or app installations?
 - What administrator actions are required beyond read-only operational visibility?
 - What delivery guarantees and retention period are expected?
+
+## Dynamic topic/source assumptions
+
+| ID | Assumption | Confidence | Validation method | Status |
+|---|---|---:|---|---|
+| A-007 | Existing fixed categories can be migrated into seeded database topics without losing alert matches. | Medium | Migration and ownership regression tests | Proposed |
+| A-008 | A topic without an API URL is explicitly demo mode and must never perform an external call. | High | Mock HTTP boundary test | Proposed |
+| A-009 | External source payload shape and credentials cannot be safely generalized without a selected provider contract. | High | Approve source-specific contract before polling implementation | Proposed |
+| A-010 | Hard deletion is acceptable for topics in this demo project. | High | Product approval and foreign-key lifecycle test | Confirmed |

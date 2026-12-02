@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../infrastructure/database/database.service';
 import { AlertConditions, AuthUser } from '../types';
 import { AlertInput, AlertValidator } from './alert-validator';
+import { TopicService } from '../topics/topic.service';
 
 export type HydratedAlert = Record<string, unknown> & {
   enabled: boolean;
@@ -14,7 +15,8 @@ export type HydratedAlert = Record<string, unknown> & {
 export class AlertService {
   constructor(
     private readonly database: DatabaseService,
-    private readonly validator: AlertValidator
+    private readonly validator: AlertValidator,
+    private readonly topics: TopicService
   ) {}
 
   list(user: AuthUser): HydratedAlert[] {
@@ -39,6 +41,7 @@ export class AlertService {
 
   create(user: AuthUser, body: Record<string, unknown>): HydratedAlert | undefined {
     const input = this.validator.validate(body, body.channels);
+    if (!this.topics.isActiveSlug(input.category)) throw new Error('Unsupported alert topic');
     const id = randomUUID();
     const now = new Date().toISOString();
     const transaction = this.database.connection.transaction(() => {
@@ -58,6 +61,7 @@ export class AlertService {
       { ...current, ...body, conditions: body.conditions ?? current.conditions },
       body.channels ?? current.channels
     );
+    if (!this.topics.isActiveSlug(input.category)) throw new Error('Unsupported alert topic');
     const now = new Date().toISOString();
     this.database.connection.transaction(() => {
       this.database.connection.prepare(
