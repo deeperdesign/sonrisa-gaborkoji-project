@@ -28,6 +28,14 @@ Review and refactor the React frontend to apply practical OOP/SOLID boundaries w
 - **Impact:** Users could submit duplicate actions and received inconsistent feedback.
 - **Correction:** Added loading states, disabled action controls, status/alert roles, and normalized `ApiError` responses.
 
+## Regression finding
+
+**High — Browser login failed because `fetch` was passed unbound.**
+
+- **Evidence:** The browser reported `Failed to execute 'fetch' on 'Window': Illegal invocation`.
+- **Impact:** Users could not authenticate through the refactored frontend.
+- **Correction:** `ApiClient` now binds the default browser fetch implementation to `globalThis`; a regression test covers the default path.
+
 ## Residual risks
 
 - Component interaction tests are not included; current coverage focuses on service and validation units.

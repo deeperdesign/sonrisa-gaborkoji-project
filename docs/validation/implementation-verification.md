@@ -48,3 +48,4 @@ With `docker compose up -d --build`:
 - `npm test` passed with 3 suites and 14 tests.
 - Refactored Docker API build passed.
 - Refactored Compose smoke test passed for authentication, alert creation, matching delivery, duplicate event handling, and non-admin event rejection.
+- Frontend browser-fetch regression fixed; frontend unit suite passes 9 tests and Compose serves the updated web bundle with HTTP 200.

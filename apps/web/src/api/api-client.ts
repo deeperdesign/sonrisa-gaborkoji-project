@@ -11,8 +11,12 @@ export class ApiError extends Error {
 export class ApiClient {
   constructor(
     private readonly baseUrl: string,
-    private readonly fetcher: typeof fetch = fetch
-  ) {}
+    fetcher?: typeof fetch
+  ) {
+    this.fetcher = fetcher ?? globalThis.fetch.bind(globalThis);
+  }
+
+  private readonly fetcher: typeof fetch;
 
   async request<T>(path: string, token?: string, options: RequestInit = {}): Promise<T> {
     const headers = new Headers(options.headers);

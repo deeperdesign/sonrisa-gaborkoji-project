@@ -25,4 +25,17 @@ describe('ApiClient', () => {
       new ApiError('invalid alert', 400)
     );
   });
+
+  it('uses the browser fetch context when no fetcher is injected', async () => {
+    const originalFetch = globalThis.fetch;
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    try {
+      await new ApiClient('http://api.test').request('/health');
+      expect(fetchMock).toHaveBeenCalledOnce();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
