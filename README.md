@@ -193,7 +193,7 @@ delivery stream is documented as an event-stream endpoint rather than a GraphQL 
 docker compose up --build
 ```
 
-Compose starts Redis, the API, and the web app. Healthchecks ensure Redis is ready before the API starts and the API is healthy before the web app starts.
+Compose starts Redis, the API, and the web app. The web container serves the built Vite assets through nginx rather than running a development server. Healthchecks ensure Redis is ready before the API starts, the API can reach SQLite and Redis before the web app starts, and the web container serves its assets.
 
 After startup, open [`http://localhost:3000/docs`](http://localhost:3000/docs) to explore the
 API contract. The JSON contract can be downloaded from
@@ -213,7 +213,7 @@ docker compose down -v
 
 ## Demo accounts
 
-The application seeds demo accounts on first database initialization:
+Local development seeds demo accounts on first database initialization:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -221,6 +221,10 @@ The application seeds demo accounts on first database initialization:
 | Administrator | `admin@example.com` | `admin-password` |
 
 Use separate browser profiles or browsers when testing both accounts at the same time. Authentication uses a browser cookie, so sessions in the same browser profile share the cookie.
+
+Production does not seed these demo accounts by default. If a first administrator is needed, set
+`SEED_DEMO_USERS=true`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD` explicitly in the
+deployment environment. Keep `SEED_DEMO_USERS=false` after bootstrap.
 
 ## Usage flow
 
@@ -286,8 +290,12 @@ The canonical contract decision and refactoring plan are recorded in
 
 The latest validated suite contains:
 
-- Backend: 19 Jest suites and 68 tests, including HTTP integration coverage
-- Frontend: 9 Vitest files and 39 tests
+- Backend: 19 Jest suites and 76 tests, including HTTP integration coverage
+- Frontend: 9 Vitest files and 41 tests
+
+Administrator event-ingestion responses include `queueFailures` when a durable delivery intent
+could not be submitted to Redis. Such intents remain pending for recovery rather than being
+reported as successfully queued.
 
 Validation evidence is maintained in:
 
@@ -306,7 +314,11 @@ The repository includes Dockerfiles and Compose configuration for a small single
    NODE_ENV=production
    JWT_SECRET=<long-random-secret>
    AUTH_COOKIE_SECURE=true
+   SEED_DEMO_USERS=true
+   BOOTSTRAP_ADMIN_EMAIL=<initial-admin-email>
+   BOOTSTRAP_ADMIN_PASSWORD=<initial-admin-password>
    WEB_ORIGIN=https://alerts.example.com
+   VITE_API_URL=https://api.example.com
    PROVIDER_MODE=live
    ```
 
@@ -321,11 +333,14 @@ The repository includes Dockerfiles and Compose configuration for a small single
 6. Verify readiness:
 
    ```bash
-   curl --fail http://localhost:3000/health
+   curl --fail http://localhost:3000/ready
    curl --fail http://localhost:5173/
    ```
 
 Persistent application state is stored in the Compose `api-data` volume, and Redis state is stored in `redis-data`. Back up the SQLite database volume and protect environment files because they may contain authentication, SMTP, Slack, and source-credential secrets.
+
+`JWT_SECRET` must be at least 32 characters in production. After the initial administrator is
+created, set `SEED_DEMO_USERS=false` and redeploy; the existing administrator remains in SQLite.
 
 This deployment shape is suitable for the challenge/demo application. A production deployment would additionally need a managed database, secret manager, centralized logs/metrics, backup/restore procedures, rate limiting, and a reviewed multi-instance SSE/queue strategy.
 
@@ -338,6 +353,7 @@ The following limitations are intentional and must not be interpreted as impleme
 - Live SMTP and Slack delivery has not been verified with production credentials.
 - Email validation checks address syntax only; it cannot prove mailbox existence or recipient delivery.
 - Redis is required for background delivery work. If Redis is unavailable, durable pending delivery records remain recoverable, but delivery is delayed until Redis returns.
+- Event persistence and Redis queue submission are not a transactional outbox. The API reports `queueFailures` and recovery requeues durable pending rows, but a full outbox/reconciliation worker remains deferred.
 - The current deployment is a single API instance. SSE publication is in-process; multi-instance fan-out requires an additional shared transport.
 - No full browser accessibility, responsive-layout, or cross-browser audit has been completed.
 - The current native dependency stack is validated in Node.js 22 Docker images; Node.js 26 is unsupported.

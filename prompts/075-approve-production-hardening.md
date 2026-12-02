@@ -1,0 +1,1 @@
+Decision captured during prompt 074: implement the deployment and production-hardening findings now, including fail-closed production secrets, explicit NODE_ENV, static web serving, dependency-aware readiness, and controlled demo-user seeding.

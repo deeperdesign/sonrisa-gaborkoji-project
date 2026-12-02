@@ -1,0 +1,1 @@
+Decision captured during prompt 074: defer a full SQLite outbox/reconciliation redesign. Retain durable pending delivery rows, explicit queue-failure reporting, and startup/event duplicate requeue recovery for this demo scope.

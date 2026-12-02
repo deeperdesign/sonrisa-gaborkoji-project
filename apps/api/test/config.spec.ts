@@ -23,7 +23,7 @@ describe('configuration safeguards', () => {
 
   it('rejects insecure cookies in production', () => {
     process.env.NODE_ENV = 'production';
-    config.jwtSecret = 'a-production-secret';
+    config.jwtSecret = 'a-production-secret-with-at-least-32-chars';
     config.authCookieSecure = false;
 
     expect(() => validateProviderConfig()).toThrow('AUTH_COOKIE_SECURE');
@@ -31,7 +31,7 @@ describe('configuration safeguards', () => {
 
   it('accepts explicit production security settings in local provider mode', () => {
     process.env.NODE_ENV = 'production';
-    config.jwtSecret = 'a-production-secret';
+    config.jwtSecret = 'a-production-secret-with-at-least-32-chars';
     config.authCookieSecure = true;
     config.providerMode = 'local';
 

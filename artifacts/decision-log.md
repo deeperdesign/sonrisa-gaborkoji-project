@@ -1,5 +1,22 @@
 # Decision Log
 
+## D-033 - Harden the Compose deployment boundary
+
+- **Status:** Accepted
+- **Decision:** Implement production-hardening findings in the current repository: production JWT validation fails closed, Compose passes an explicit environment mode, the web container serves built assets through nginx, readiness checks verify Redis and SQLite, and demo-user seeding is disabled by default in production unless an explicit bootstrap administrator is configured.
+- **Reason:** The user approved addressing deployment safety findings rather than leaving them solely as documentation.
+- **Alternatives rejected:** Keeping Vite development mode and a weak JWT fallback would preserve demo convenience but would make the documented deployment path unsafe and obscure dependency failures.
+- **Consequences:** Production deployment requires explicit secrets and bootstrap credentials when seeding is enabled; the web container now listens on port 80 internally and Compose maps it to host port 5173.
+- **Reversal trigger:** If deployment moves to a managed platform with a separate web server and identity/bootstrap system, the Compose-specific controls can be simplified without weakening fail-closed secret validation.
+
+## D-034 - Defer full event-to-queue outbox atomicity
+
+- **Status:** Accepted; deferred
+- **Decision:** Keep the current SQLite delivery-intent plus Redis submission flow for the demo. Queue submission failures are surfaced as `queueFailures`, pending rows remain durable, and startup/duplicate-event recovery requeues them. A transactional outbox and reconciliation worker are not part of this correction cycle.
+- **Reason:** The user chose to defer the larger redesign while preserving explicit failure visibility and recoverability.
+- **Risk:** A process failure between database writes and queue submission can delay delivery until recovery runs; this is not equivalent to atomic outbox publication.
+- **Reversal trigger:** Before multi-instance or production event ingestion, implement an outbox with ownership, retry state, reconciliation metrics, and integration tests.
+
 ## D-001 — Begin with a discovery baseline
 
 - **Status:** Accepted

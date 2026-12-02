@@ -20,8 +20,8 @@ This log starts with the repository setup and discovery request. Add every meani
   handling, and reproducibility improvements.
 - **Outcome:** The complete verbatim prompt records are maintained sequentially in
   `prompts/003-*.md` through `prompts/071-cycle-agent-team.md`. The 18-suite /
-  65-test figure in this historical entry predates the current 19-suite / 68-test
-  backend validation; current frontend validation is 9 files / 39 tests.
+  65-test figure in this historical entry predates the current 19-suite / 76-test
+  backend validation; current frontend validation is 9 files / 41 tests.
 - **Recent corrections:** Admin-owned legacy alerts no longer receive deliveries; queue
   submission fails fast during Redis outages; admin destinations are redacted; Slack
   destinations are host-restricted; provider calls are bounded; concurrent duplicate
@@ -69,3 +69,19 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Correct an `npm ETIMEDOUT` failure during `docker compose up --build` and inspect the accompanying transitive deprecation warnings.
 - **Outcome:** Added BuildKit npm cache mounts and longer retry/timeout settings to the API, API test, and web images. The API and web images rebuilt successfully and the Compose stack reached healthy API/web status. The warnings were traced to transitive `better-sqlite3`, BullMQ, Jest, and Vitest dependencies.
+
+## 2026-12-02 — npm warning audit
+
+- **Purpose:** Check frontend and backend deprecation warnings and avoid introducing legacy implementation APIs.
+- **Outcome:** Upgraded BullMQ to the current compatible major, upgraded jsdom to remove the frontend `whatwg-encoding` warning, and retained the Alpine-compatible better-sqlite3 release after validating that its newer major requires a native build toolchain unavailable in the production image. Remaining warnings are transitive dependencies of BullMQ, Jest/Vitest tooling, and better-sqlite3. Backend and frontend builds/tests passed in Docker.
+
+## 2026-12-02 — Review finding corrections
+
+- **Purpose:** Fix confirmed findings from the independent review recorded at commit `7e874c9`, one by one, while preserving manual commit control.
+- **Outcome:** Added stable topic identity migration, effective-condition validation, frontend alert-form corrections, admin alert toggles, safer dashboard restoration, numeric topic polling mapping, provider-exception persistence, explicit queue-failure reporting, and production deployment hardening. Changes remain uncommitted by user request.
+
+## 2026-12-02 — Production-hardening approval
+
+- **Purpose:** Decide whether deployment findings should be implemented or documented as deferred.
+- **Decision:** Implement the hardening now.
+- **Evidence:** Added fail-closed production JWT validation, explicit Compose environment settings, nginx static web serving, SQLite/Redis readiness checks, and controlled production bootstrap-user seeding. Docker Compose and Node 22 test-image validation passed after correction.

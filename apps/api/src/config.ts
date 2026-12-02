@@ -6,6 +6,11 @@ export const config = {
   frontendOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
   authCookieName: 'world_alerts_session',
   authCookieSecure: process.env.AUTH_COOKIE_SECURE === 'true',
+  seedDemoUsers: process.env.SEED_DEMO_USERS === undefined
+    ? process.env.NODE_ENV !== 'production'
+    : process.env.SEED_DEMO_USERS === 'true',
+  bootstrapAdminEmail: process.env.BOOTSTRAP_ADMIN_EMAIL,
+  bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD,
   sourceCredentialKey: process.env.SOURCE_CREDENTIAL_KEY,
   providerMode: process.env.PROVIDER_MODE ?? 'local',
   emailFrom: process.env.EMAIL_FROM,
@@ -19,8 +24,12 @@ export const config = {
 
 export function validateProviderConfig(): void {
   const isProduction = process.env.NODE_ENV === 'production';
-  if (isProduction && config.jwtSecret === 'development-only-change-me') {
-    throw new Error('JWT_SECRET must be explicitly configured in production');
+  if (isProduction && (
+    config.jwtSecret === 'development-only-change-me' ||
+    config.jwtSecret === 'change-me-for-local-development' ||
+    config.jwtSecret.length < 32
+  )) {
+    throw new Error('JWT_SECRET must be explicitly configured with at least 32 characters in production');
   }
   if (isProduction && !config.authCookieSecure) {
     throw new Error('AUTH_COOKIE_SECURE must be true in production');

@@ -15,6 +15,7 @@ import { DeliveryUpdatePublisher } from '../src/notifications/delivery-update.pu
 import { EventProcessingService } from '../src/events/event-processing.service';
 import { TopicService } from '../src/topics/topic.service';
 import { JwtService } from '@nestjs/jwt';
+import { NotificationDeliveryService } from '../src/notifications/notification-delivery.service';
 
 describe('OpenAPI contract', () => {
   it('documents the implemented route groups and request schemas', async () => {
@@ -36,7 +37,8 @@ describe('OpenAPI contract', () => {
         { provide: DeliveryUpdatePublisher, useValue: {} },
         { provide: EventProcessingService, useValue: {} },
         { provide: TopicService, useValue: {} },
-        { provide: JwtService, useValue: {} }
+        { provide: JwtService, useValue: {} },
+        { provide: NotificationDeliveryService, useValue: { isReady: jest.fn() } }
       ]
     }).compile();
     const app = moduleRef.createNestApplication();
