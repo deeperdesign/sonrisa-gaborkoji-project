@@ -64,3 +64,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Formally document the human author and transparent AI-assisted development approach without changing licensing terms.
 - **Outcome:** Added npm author metadata, README authorship disclosure, and a `NOTICE` file identifying the human copyright holder and AI assistance boundaries.
+
+## 2026-12-02 — Docker dependency build resilience
+
+- **Purpose:** Correct an `npm ETIMEDOUT` failure during `docker compose up --build` and inspect the accompanying transitive deprecation warnings.
+- **Outcome:** Added BuildKit npm cache mounts and longer retry/timeout settings to the API, API test, and web images. The API and web images rebuilt successfully and the Compose stack reached healthy API/web status. The warnings were traced to transitive `better-sqlite3`, BullMQ, Jest, and Vitest dependencies.
