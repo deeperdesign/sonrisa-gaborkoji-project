@@ -48,3 +48,8 @@ This log starts with the repository setup and discovery request. Add every meani
 
 - **Purpose:** Implement the approved OpenAPI path, standardize API boundary behavior, and refactor the monolithic controller around cohesive resource responsibilities.
 - **Outcome:** Added Swagger UI/OpenAPI JSON, request DTOs, structured API errors, contract tests, resource controllers, README links, and Compose smoke evidence. GraphQL and API versioning remain deferred.
+
+## 2026-12-02 — HTTP integration tests
+
+- **Purpose:** Add repeatable HTTP integration coverage for the API after the OpenAPI/controller refactor.
+- **Outcome:** Added a Docker-backed Nest/SQLite integration suite covering cookie authentication, owned alert lifecycle, role boundaries, admin destination redaction, and structured validation errors. The queue/provider boundary remains mocked.

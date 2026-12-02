@@ -20,14 +20,14 @@ docker compose --profile test build api-test
 docker compose --profile test run --rm api-test
 ```
 
-The current backend unit suite passed 18 suites and 65 tests in the Node 22 Docker environment. The frontend unit suite passed 9 files and 39 tests. The root `npm test` command now runs both workspaces.
+The current backend suite passed 19 suites and 68 tests in the Node 22 Docker environment, including HTTP integration coverage. The frontend unit suite passed 9 files and 39 tests. The root `npm test` command runs both workspaces.
 - Independent coverage measured 79.62% backend statements / 62.70% branches and 76.60% frontend statements.
 
 Coverage includes structured matching, alert persistence and ownership, event deduplication and authorization, authentication, provider lookup, cookie/origin controls, and live-update publishing.
 
 The latest validation also covers administrator inspection, alert editing and enable/disable controls, multiple notification channels, and structured alert criteria.
 
-The API documentation milestone additionally validates generated Swagger/OpenAPI paths and DTO schemas, resource-controller separation, structured HTTP errors, and Compose availability of `/docs` and `/openapi.json`.
+The API documentation milestone additionally validates generated Swagger/OpenAPI paths and DTO schemas, resource-controller separation, structured HTTP errors, HTTP authentication/authorization and alert lifecycle integration, and Compose availability of `/docs` and `/openapi.json`.
 
 ## Compose smoke test
 
@@ -45,7 +45,7 @@ With `docker compose up -d --build`:
 ## Known validation limits
 
 - Live SMTP and Slack delivery were not tested because no real credentials were supplied.
-- Full HTTP integration coverage and real provider integration remain future work.
+- Real provider integration remains future work; HTTP integration coverage uses real Nest module wiring and SQLite with the queue boundary mocked.
 - The production API image remains lean; the `api-test` Compose profile provides a
   dedicated image containing test sources and test configuration.
 - Compose readiness is covered by Redis and API healthchecks; API waits for healthy Redis

@@ -168,6 +168,13 @@ docker compose --profile test build api-test
 docker compose --profile test run --rm api-test npm test
 ```
 
+The HTTP integration suite can be run independently with the Docker-backed API test image:
+
+```bash
+docker compose build api-test
+docker compose --profile test run --rm api-test npm run test:integration
+```
+
 Run type checks:
 
 ```bash
@@ -191,7 +198,7 @@ The canonical contract decision and refactoring plan are recorded in
 
 The latest validated suite contains:
 
-- Backend: 18 Jest suites and 65 tests
+- Backend: 19 Jest suites and 68 tests, including HTTP integration coverage
 - Frontend: 9 Vitest files and 39 tests
 
 Validation evidence is maintained in:

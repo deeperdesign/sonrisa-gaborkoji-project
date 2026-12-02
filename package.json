@@ -17,6 +17,7 @@
     "pretest": "node scripts/check-node.cjs",
     "test": "npm run test:all",
     "test:api": "npm run test --workspace @world-alerts/api",
+    "test:integration": "npm run test:integration --workspace @world-alerts/api",
     "test:web": "npm run test --workspace @world-alerts/web",
     "test:all": "npm run test:api && npm run test:web",
     "prelint": "node scripts/check-node.cjs",
